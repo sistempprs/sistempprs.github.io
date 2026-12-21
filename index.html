@@ -628,7 +628,7 @@ async function renderApply() {
    <div class="fld"><label>Emel <span class="req">*</span></label><input name="emel" type="email" required maxlength="120"></div>
    <div class="fld"><label>No. Telefon <span class="req">*</span></label><input name="telefon" required maxlength="30" inputmode="tel"></div>
    <div class="fld"><label>DUN Jagaan</label><div class="chk-grid">${applyMeta.dun.map(d => `<label><input type="checkbox" name="dun" value="${esc(d)}"> ${esc(d)}</label>`).join('')}</div><div class="hint">Tanda satu atau lebih DUN. Biarkan kosong jika bertugas untuk seluruh daerah.</div></div>
-   <div class="fld"><label>ID Pengguna Pilihan <span class="req">*</span></label><input name="username" required minlength="3" maxlength="40" autocapitalize="none" autocomplete="username"><div class="hint">Huruf kecil, nombor, titik atau sengkang. Cth: ali.ahmad</div></div>
+   <div class="fld"><label>ID Pengguna Pilihan <span class="req">*</span></label><input name="username" required minlength="3" maxlength="80" autocapitalize="none" autocomplete="username"><div class="hint">Bebas: nama, emel atau apa-apa ID (sekurang-kurangnya 3 aksara). Cth: ali.ahmad atau emel anda</div></div>
    <div class="fld"><label>Kata Laluan <span class="req">*</span></label><input name="kata_laluan" type="password" required minlength="8" autocomplete="new-password"><div class="hint">Sekurang-kurangnya 8 aksara dengan huruf dan nombor</div></div>
    <div class="fld"><label>Sahkan Kata Laluan <span class="req">*</span></label><input name="sah" type="password" required autocomplete="new-password"></div>
    <div class="fld"><label>Catatan kepada Admin</label><textarea name="catatan" maxlength="500" rows="2" placeholder="pilihan"></textarea></div>
@@ -1131,7 +1131,7 @@ function mdUser(id) {
   const cd = String(u.dun || '').split(',').map(x => x.trim()).filter(Boolean);
   openModal(id ? 'Kemaskini Pengguna' : 'Tambah Pengguna Baharu', `<form data-form="user" data-id="${id || ''}"><div class="form-grid">
    <div class="fld"><label>Nama Penuh <span class="req">*</span></label><input name="nama" value="${esc(u.nama)}" required maxlength="120"></div>
-   <div class="fld"><label>ID Pengguna <span class="req">*</span></label><input name="username" value="${esc(u.username)}" ${id ? 'disabled' : 'required pattern="[a-z0-9._\\-]{3,40}"'} autocomplete="off"><div class="hint">Huruf kecil, nombor, titik atau sengkang</div></div>
+   <div class="fld"><label>ID Pengguna <span class="req">*</span></label><input name="username" value="${esc(u.username)}" ${id ? 'disabled' : 'required minlength="3" maxlength="80"'} autocomplete="off"><div class="hint">Bebas: nama, emel atau apa-apa ID (sekurang-kurangnya 3 aksara)</div></div>
    <div class="fld"><label>Emel</label><input name="emel" type="email" value="${esc(u.emel || '')}"><div class="hint">Emel @ns.gov.my: log masuk automatik dengan akaun Google</div></div>
    <div class="fld"><label>No. Telefon</label><input name="telefon" value="${esc(u.telefon || '')}"></div>
    <div class="fld"><label>Peranan <span class="req">*</span></label><select name="peranan" data-change="uRole">${opt(roles, u.peranan)}</select></div>
@@ -1257,7 +1257,7 @@ const FM = {
     const o = formObj(f), btn = f.querySelector('button[type=submit]');
     const err = m => { $('#applyErr').innerHTML = `<div class="err-box">${esc(m)}</div>`; $('#applyErr').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
     o.dun = [...f.querySelectorAll('input[name=dun]:checked')].map(x => x.value); o.username = String(o.username || '').trim().toLowerCase();
-    if (!/^[a-z0-9._-]{3,40}$/.test(o.username)) return err('ID pengguna hanya boleh mengandungi huruf kecil, nombor, titik atau sengkang (3–40 aksara).');
+    if (o.username.length < 3 || o.username.length > 80) return err('ID pengguna mesti sekurang-kurangnya 3 aksara.');
     if (o.kata_laluan !== o.sah) return err('Pengesahan kata laluan tidak sepadan.');
     delete o.sah; busy(btn, true);
     try {
