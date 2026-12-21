@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Sistem PPRS</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PPRS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<style>
+:root{
+  --navy:#111111;--navy2:#1f1f1f;--blue:#c8102e;--blue2:#e11d2e;--ns-kuning:#fcd116;--ns-merah:#c8102e;--ns-hitam:#111111;--orange:#f08a1c;--green:#16a34a;--red:#dc2626;
+  --purple:#8b5cf6;--yellow:#fcd116;--bg:#f5f3ee;--card:#fff;--line:#e3e8f0;--text:#14213d;--muted:#64748b;
+  --radius:14px;--shadow:0 1px 2px rgba(15,35,70,.06),0 4px 14px rgba(15,35,70,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.ic{flex:none;vertical-align:middle}
+/* ---------- layout ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{width:270px;flex:none;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:40;transition:transform .25s;overflow:hidden}
+
+.brand{display:flex;gap:12px;align-items:center;padding:22px 20px 18px 30px;position:relative}
+.brand .logo{width:54px;height:54px;flex:none}
+.brand b{display:block;font-size:16px;line-height:1.15;letter-spacing:-.2px}
+.brand small{display:block;font-size:12.5px;opacity:.8;margin-top:3px}
+.nav{padding:8px 12px;flex:1;overflow:auto;position:relative;z-index:2}
+.nav a,.nav .grp{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:10px;font-size:15px;color:#dbe5f7;cursor:pointer;margin-bottom:4px;user-select:none}
+.nav a:hover,.nav .grp:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.active{background:var(--ns-kuning);color:#111;font-weight:700;box-shadow:0 4px 14px rgba(252,209,22,.35)}
+.nav .grp .chev{margin-left:auto;transition:transform .2s}
+.nav .grp.open .chev{transform:rotate(180deg)}
+.nav .sub{display:none;padding-left:22px}
+.nav .grp.open+.sub{display:block}
+.nav .sub a{font-size:14px;padding:9px 14px}
+.nav .badge-n{margin-left:auto;background:var(--red);color:#fff;font-size:11px;border-radius:20px;padding:1px 7px}
+.side-art{position:absolute;bottom:0;left:0;right:0;height:230px;pointer-events:none;opacity:.9}
+.main{flex:1;margin-left:270px;min-width:0;display:flex;flex-direction:column}
+.topbar{height:88px;position:sticky;top:0;z-index:30;color:#fff;display:flex;align-items:center;gap:18px;padding:0 26px;background:linear-gradient(90deg,#0b0b0b 0%,#1c1c1c 55%,#6b0a17 100%);border-bottom:4px solid var(--ns-kuning);overflow:hidden}
+.topbar .hills{position:absolute;right:0;bottom:0;height:100%;width:70%;pointer-events:none}
+.topbar>*{position:relative}
+.menu-btn{background:none;border:0;color:#fff;cursor:pointer;padding:6px;border-radius:8px}
+.menu-btn:hover{background:rgba(255,255,255,.1)}
+.tb-title{border-left:1px solid rgba(255,255,255,.35);padding-left:20px}
+.tb-title h1{margin:0;font-size:24px;letter-spacing:-.3px}
+.tb-title p{margin:2px 0 0;font-size:14.5px;opacity:.85}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:18px}
+.bell{position:relative;background:none;border:0;color:#fff;cursor:pointer;padding:6px}
+.bell .cnt{position:absolute;top:-2px;right:-4px;background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:20px;min-width:20px;height:20px;display:grid;place-items:center;border:2px solid #1c1c1c}
+.user{display:flex;align-items:center;gap:10px;cursor:pointer}
+.avatar{width:42px;height:42px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:700}
+.user b{display:block;font-size:15px}
+.user small{opacity:.85;font-size:12.5px}
+.content{padding:24px 26px 40px;flex:1}
+/* ---------- generic ---------- */
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h2{margin:0;font-size:26px;letter-spacing:-.4px}
+.page-head p{margin:4px 0 0;color:#475569;font-size:15px}
+.datebox{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-weight:600;box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+.card h3{margin:0 0 14px;font-size:18px;letter-spacing:-.2px;display:flex;align-items:center;gap:10px}
+.card h3 .spacer{flex:1}
+.grid{display:grid;gap:18px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.kpi{border-radius:var(--radius);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(15,35,70,.15);cursor:pointer;transition:transform .15s}
+.kpi:hover{transform:translateY(-2px)}
+.kpi .circ{width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.kpi .lbl{font-size:16px;opacity:.95}
+.kpi .val{font-size:40px;font-weight:800;line-height:1.1;letter-spacing:-1px}
+.kpi .wm{position:absolute;right:-8px;bottom:-12px;opacity:.13;width:120px}
+.k-blue{background:linear-gradient(135deg,#2e2e2e,#0d0d0d)}
+.k-orange{background:linear-gradient(135deg,#f2b705,#c98a00)}
+.k-green{background:linear-gradient(135deg,#1fb155,#0e8a3c)}
+.k-red{background:linear-gradient(135deg,#ef3b3b,#c01d1d)}
+.row3{grid-template-columns:1.25fr 1.1fr .95fr}
+.row2{grid-template-columns:2.1fr 1fr}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:9px;padding:9px 16px;font-weight:600;cursor:pointer;background:#fff;border-color:var(--line);transition:.15s;white-space:nowrap}
+.btn:hover{background:#f5f7fb}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{background:#9e0c24}
+.btn.danger{color:var(--red);border-color:#f3c4c4}
+.btn.danger:hover{background:#fdf0f0}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.ghost{background:transparent;border-color:transparent}
+.icon-btn{background:none;border:0;cursor:pointer;color:#1e293b;padding:6px;border-radius:8px;display:inline-grid;place-items:center}
+.icon-btn:hover{background:#eef2f8;color:var(--blue)}
+.muted{color:var(--muted)}
+.tag{display:inline-block;padding:5px 12px;border-radius:7px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.st-Dalam{background:#e3f6e8;color:#137a3a}
+.st-Siap{background:#dbeafe;color:#1d4ed8}
+.st-Lewat{background:#fde2e2;color:#c81e1e}
+.st-Belum{background:#eef0f4;color:#475569}
+/* tables */
+.tbl-wrap{overflow:auto;border-radius:10px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl thead th{background:var(--navy2);color:#fff;text-align:left;padding:12px 12px;font-weight:600;white-space:nowrap;position:sticky;top:0}
+.tbl thead th.sortable{cursor:pointer}
+.tbl thead th.sortable:hover{background:#1c3d77}
+.tbl tbody td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr:hover{background:#f7f9fd}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .nm{font-weight:600}
+.tbl tr.click{cursor:pointer}
+.pbar{height:9px;background:#e5e9f0;border-radius:9px;overflow:hidden;min-width:90px}
+.pbar i{display:block;height:100%;border-radius:9px}
+.pcell b{font-size:12.5px;display:block;margin-bottom:4px}
+/* donut + stats */
+.prog-wrap{display:flex;align-items:center;gap:20px}
+.donut-box{text-align:center;flex:none;padding-right:20px;border-right:1px solid var(--line)}
+.donut-box .cap{font-weight:600;margin-top:6px;font-size:14px;line-height:1.3}
+.stats{display:flex;flex-direction:column;gap:16px;flex:1;min-width:0}
+.stat{display:flex;gap:12px;align-items:center}
+.stat small{display:block;color:#475569;font-size:12.5px}
+.stat b{font-size:17px}
+.stat span.pct{font-weight:600;font-size:14px}
+/* category bars */
+.cat-row{display:grid;grid-template-columns:28px 1fr 1.1fr 30px;align-items:center;gap:10px;padding:9px 0}
+.cat-row .bar{height:18px;background:#e7ebf1;border-radius:6px;overflow:hidden}
+.cat-row .bar i{display:block;height:100%;border-radius:6px}
+.cat-row b{text-align:right}
+/* feature */
+.feature{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.feature .img{position:relative;height:195px;background:#cfd8e3}
+.feature .img img,.feature .img svg{width:100%;height:100%;object-fit:cover;display:block}
+.feature .nav-b{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#fff;border:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.feature .dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.feature .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.6)}
+.feature .dots i.on{background:#fff;width:18px;border-radius:5px}
+.feature .info{padding:14px 18px;cursor:pointer}
+.feature .info b{display:block;font-size:15px}
+/* activity */
+.acts{position:relative}
+.act{display:flex;gap:14px;position:relative;padding-bottom:18px}
+.act:not(:last-child)::before{content:"";position:absolute;left:13px;top:30px;bottom:0;width:2px;background:#cbe6d3}
+.act .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.act b{display:block;font-size:13.5px}
+.act .s{font-size:13.5px}
+.act small{color:#475569;font-size:12.5px}
+/* forms */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 20px}
+.form-grid .full{grid-column:1/-1}
+.fld label{display:block;font-weight:600;font-size:13px;margin-bottom:6px;color:#334155}
+.fld label .req{color:var(--red)}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid #cfd7e3;border-radius:9px;padding:10px 12px;background:#fff;outline:none;transition:.15s}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(200,16,46,.15)}
+.fld textarea{min-height:84px;resize:vertical}
+.fld .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.form-sec{font-size:15px;font-weight:700;color:var(--navy2);margin:6px 0 -4px;grid-column:1/-1;display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.form-sec:first-child{border-top:0;padding-top:0}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters .search{position:relative;flex:1;min-width:220px}
+.filters .search input{padding-left:38px}
+.filters .search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.filters input,.filters select{border:1px solid #cfd7e3;border-radius:9px;padding:9px 12px;background:#fff;width:100%}
+.filters select{width:auto}
+.range{width:100%;accent-color:var(--blue)}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(10,22,45,.55);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.modal-h{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line)}
+.modal-h h3{margin:0;font-size:18px}
+.modal-b{padding:20px 22px}
+/* toast */
+.toasts{position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:#0f1f3d;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;animation:pop .2s}
+.toast.err{background:#b91c1c}
+/* dropdown */
+.dd{position:absolute;top:78px;right:24px;background:#fff;color:var(--text);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.25);width:380px;max-height:470px;overflow:auto;z-index:60;display:none}
+.dd.show{display:block}
+.dd-h{padding:14px 16px;font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.dd-i{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer}
+.dd-i:hover{background:#f6f8fc}
+.dd-i small{color:var(--muted)}
+/* detail */
+.det-grid{grid-template-columns:1.6fr 1fr}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}
+.kv div small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.kv div b{font-size:14.5px;font-weight:600}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.gallery figure{margin:0;position:relative;border-radius:10px;overflow:hidden;background:#e8edf4;aspect-ratio:4/3;cursor:pointer}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:11.5px;padding:14px 8px 5px}
+.gallery .del{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:6px;width:24px;height:24px;cursor:pointer;display:none}
+.gallery figure:hover .del{display:grid;place-items:center}
+.upl{border:2px dashed #c4cfdf;border-radius:10px;display:grid;place-items:center;aspect-ratio:4/3;color:var(--muted);cursor:pointer;font-size:12.5px;text-align:center;gap:4px}
+.upl:hover{border-color:var(--blue);color:var(--blue)}
+.timeline .ti{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.timeline .ti:last-child{border-bottom:0}
+.ti .pct{width:52px;height:52px;flex:none;border-radius:12px;background:#fff4f5;color:var(--blue);display:grid;place-items:center;font-weight:800}
+.dual{display:flex;flex-direction:column;gap:12px}
+.dual .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .ic{color:#c0cad8;margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:10px}
+.pager .pg{display:flex;gap:4px}
+.pager button{min-width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.pager button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pager button:disabled{opacity:.4;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:30px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:13px}
+.chip.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.hbars .hb{display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+.hbars .stack{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#eef1f5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#475569;margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.late-card{border-left:5px solid var(--red)}
+.overlay{display:none}
+.scope-sel{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:7px 10px;font-size:13px}
+.scope-sel option{color:#111}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:none;align-items:center;justify-content:center;padding:30px;flex-direction:column;gap:10px;color:#fff}
+.lightbox.show{display:flex}
+.lightbox img{max-width:100%;max-height:85vh;border-radius:8px}
+.print-only{display:none}
+/* responsive */
+@media (max-width:1280px){.row3{grid-template-columns:1fr 1fr}.row3>.feature{grid-column:1/-1}.feature .img{height:240px}}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.row2,.det-grid{grid-template-columns:1fr}}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  body.nav-open .sidebar{transform:none}
+  body.nav-open .overlay{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+  .main{margin-left:0}
+  .row3{grid-template-columns:1fr}
+  .tb-title h1{font-size:17px}.tb-title p{font-size:12.5px}
+  .user .uname,.tb-scope{display:none}
+  .content{padding:18px 14px 30px}
+  .form-grid,.kv{grid-template-columns:1fr 1fr}
+  .prog-wrap{flex-direction:column;align-items:stretch}.donut-box{border-right:0;border-bottom:1px solid var(--line);padding:0 0 14px}
+}
+@media (max-width:560px){.kpis{grid-template-columns:1fr}.form-grid,.kv{grid-template-columns:1fr}.tb-title{display:none}.kpi .val{font-size:32px}.dd{right:8px;width:calc(100vw - 16px)}}
+@media print{
+  .sidebar,.topbar,.no-print,.toasts{display:none!important}
+  .main{margin:0}.content{padding:0}
+  body{background:#fff}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  .print-only{display:block}
+  .tbl thead th{background:#ddd!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* ===== tambahan aplikasi penuh ===== */
+.kpis6{grid-template-columns:repeat(6,1fr)}
+.kpi.small{padding:16px;gap:12px}
+.kpi.small .circ{width:50px;height:50px}
+.kpi.small .val{font-size:30px}
+.kpi.small .val.money{font-size:19px;letter-spacing:-.3px}
+.kpi.small .lbl{font-size:13.5px}
+.k-navy{background:linear-gradient(135deg,#d4142f,#8f0b1d)}
+.k-teal{background:linear-gradient(135deg,#1690a8,#0d6577)}
+.chart-box{position:relative;height:260px}
+.chart-box.sm{height:220px}
+.live{display:flex;align-items:center;gap:6px;font-size:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:4px 10px;border-radius:20px}
+.live i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.3)}
+.live.off i{background:#f59e0b;box-shadow:none}
+.filterbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:18px;box-shadow:var(--shadow)}
+.filterbar select,.filterbar input{border:1px solid #cfd7e3;border-radius:9px;padding:8px 10px;background:#fff}
+.filterbar .lbl{font-weight:700;color:var(--navy2);display:flex;align-items:center;gap:6px;margin-right:4px}
+.state-sec{margin-top:18px}
+.state-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(90deg,#111,#2a2a2a 70%,#6b0a17);color:#fff;border-radius:14px 14px 0 0;padding:14px 20px;border-bottom:3px solid var(--ns-kuning)}
+.state-head h3{margin:0;font-size:18px;color:#fff}
+.state-head .mini{display:flex;gap:18px;font-size:13px;flex-wrap:wrap}
+.state-head .mini b{font-size:16px;display:block}
+.state-body{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:16px 18px;box-shadow:var(--shadow)}
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.dcard{border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;transition:.15s;background:#fbfcfe}
+.dcard:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(200,16,46,.12)}
+.dcard h4{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between}
+.dcard .sts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.dcard .sts span{font-size:11.5px;padding:2px 8px;border-radius:6px;font-weight:600}
+.dcard .lab{display:flex;justify-content:space-between;font-size:12px;margin:6px 0 3px;color:#475569}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:18px;overflow:auto}
+.tabs a,.tabs button{padding:10px 16px;font-weight:600;color:#475569;border:0;background:none;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tabs a.on,.tabs button.on{color:var(--blue);border-color:var(--blue)}
+.login-wrap{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;background:#fff}
+.login-art{background:linear-gradient(160deg,#0b0b0b 0%,#1e1e1e 55%,#7a0b1a 100%);border-right:6px solid var(--ns-kuning);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.login-art h1{font-size:34px;line-height:1.15;margin:20px 0 10px;letter-spacing:-.6px}
+.login-art p{opacity:.85;font-size:16px;max-width:460px}
+.login-art .feat{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:480px;position:relative;z-index:2}
+.login-art .feat div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;font-size:13.5px;display:flex;gap:10px;align-items:center}
+.login-form{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.login-form form{width:100%;max-width:380px}
+.login-form h2{margin:0 0 6px;font-size:26px}
+.login-form .fld{margin-bottom:16px}
+.login-form .btn{width:100%;justify-content:center;padding:12px}
+.err-box{background:#fde8e8;color:#b91c1c;padding:10px 12px;border-radius:9px;margin-bottom:14px;font-size:13.5px}
+.info-box{background:#fff8d6;color:#6b5200;padding:10px 12px;border-radius:9px;margin-bottom:14px;font-size:13px}
+.ph-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ss-Belum{background:#fde2e2;color:#c81e1e}.ss-Dalam{background:#fff1dc;color:#b45309}.ss-Selesai{background:#e3f6e8;color:#137a3a}
+.role-b{display:inline-block;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600}
+.r-super_admin{background:#1f1f1f;color:#fcd116}.r-state_admin{background:#fde8ea;color:#b10e28}.r-district_officer{background:#e3f6e8;color:#137a3a}.r-monitoring_officer{background:#fff6cc;color:#7a5c00}
+.loading{display:grid;place-items:center;padding:80px;color:var(--muted)}
+.spin{width:34px;height:34px;border:3px solid #dbe3ef;border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:18px}
+.rep-card{border:2px solid var(--line);background:#fff;border-radius:12px;padding:14px;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.rep-card.on{border-color:var(--blue);background:#fff4f5}
+.rep-card b{display:block;font-size:14px}
+.rep-card small{color:var(--muted)}
+.sum-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:16px}
+.sum-tiles div{background:#f2f6fc;border-radius:10px;padding:10px 12px}
+.sum-tiles small{display:block;color:var(--muted);font-size:12px}
+.sum-tiles b{font-size:17px}
+@media (max-width:1750px){.kpis6{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){.login-wrap{grid-template-columns:1fr}.login-art{padding:28px;min-height:auto}.login-art .feat{display:none}.login-art h1{font-size:24px}.live span{display:none}}
+@media (max-width:560px){.kpis6{grid-template-columns:1fr 1fr}.kpi.small .circ{display:none}}
+/* ---------- tema Negeri Sembilan (kuning · merah · hitam) ---------- */
+.sidebar{border-right:4px solid var(--ns-kuning)}
+.sidebar::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--ns-kuning) 0 50%,var(--ns-merah) 50% 75%,#000 75%);z-index:3}
+.brand b{color:#fff}.brand small{color:var(--ns-kuning);opacity:.95}
+.nav a:hover{background:rgba(252,209,22,.12);color:#fff}
+.nav .badge-n{background:var(--ns-merah)}
+.tb-title{border-left-color:rgba(252,209,22,.55)}
+.page-head h2{color:#111}
+.card h3 .ic{color:var(--ns-merah)}
+.kpi.k-orange,.kpi.k-orange .lbl{color:#1a1400}
+.kpi.k-orange .circ{background:rgba(0,0,0,.12)}
+.live{background:rgba(252,209,22,.15)}
+.login-form h2{color:#111}
+</style>
+
+</head>
+<body>
+<div id="root"><div class="loading"><div class="spin"></div></div></div>
+<div class="modal-bg" id="modal"><div class="modal"><div class="modal-h"><h3 id="mTitle"></h3><button class="icon-btn" data-act="closeModal" id="mClose" aria-label="Tutup"></button></div><div class="modal-b" id="mBody"></div></div></div>
+<div class="lightbox" id="lightbox" data-act="closeLightbox"><img id="lbImg" alt=""><div id="lbCap"></div></div>
+<div class="toasts" id="toasts"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script>window.PPRS_API = "__PPRS_API__";
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>
+/* Sistem Pangkalan Data PPRS – Program Perumahan Rakyat Sejahtera (frontend, tema Negeri Sembilan) */
+'use strict';
+/* =================== IKON =================== */
+const I = {
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  plusSq: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',
+  list: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/>',
+  chart: '<path d="M3 21h18"/><path d="M6 17v-4M10 17V9M14 17v-6M18 17V6"/>',
+  pin: '<path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22z"/><circle cx="12" cy="9.5" r="2.6"/>',
+  file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  layers: '<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 16 10 5 10-5"/>',
+  helmet: '<path d="M3 17h18v2H3z"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M10 10V6h4v4"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
+  print: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
+  bank: '<path d="M3 10 12 4l9 6"/><path d="M4 10h16M6 10v8M10 10v8M14 10v8M18 10v8M3 20h18"/>',
+  temple: '<path d="M12 3 3 9h18z"/><path d="M5 9v10M19 9v10M9 13h6v6H9zM3 21h18"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/>',
+  tool: '<path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 1-5-5L13 2l-2 2 3 3z"/><path d="M3 21l6-6"/>',
+  money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+  coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M3 11v4c0 1.7 2.7 3 6 3 1 0 2-.1 2.8-.4"/><ellipse cx="17" cy="15" rx="4" ry="2"/><path d="M13 15v3c0 1.1 1.8 2 4 2s4-.9 4-2v-3"/>',
+  wallet: '<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.5"/>',
+  bars: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  map: '<path d="m1 6 7-3 8 3 7-3v15l-7 3-8-3-7 3z"/><path d="M8 3v15M16 6v15"/>',
+  trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  filter: '<path d="M22 3H2l8 9.5V19l4 2v-8.5z"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14 9l2 2"/>',
+  excel: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 12l5 6M13 12l-5 6"/>',
+};
+const ic = (n, s = 20, sw = 2) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${I[n] || ''}</svg>`;
+const WM = `<svg class="wm" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3"><path d="M6 30 32 8l26 22"/><path d="M12 26v30h40V26"/><path d="M27 56V40h10v16"/></svg>`;
+const LOGO = `<svg viewBox="0 0 64 64" fill="none" stroke-linejoin="round" stroke-linecap="round"><defs><clipPath id="lgc"><rect x="2" y="2" width="60" height="60" rx="13"/></clipPath></defs><g clip-path="url(#lgc)"><rect x="2" y="2" width="60" height="60" fill="#fcd116"/><path d="M2 2h30L2 32z" fill="#c8102e"/><path d="M32 2v30H2z" fill="#111"/></g><path d="M24 38 43 24l19 14" stroke="#111" stroke-width="3.2"/><path d="M29 35v20h28V35" stroke="#111" stroke-width="3.2"/><path d="M39 55V45h8v10" stroke="#111" stroke-width="3.2"/></svg>`;
+
+Object.assign(I, {
+  house: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  idcard: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M14 10h5M14 14h4"/>',
+  hourglass: '<path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/>',
+  xcircle: '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
+  word: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 12l1.5 6L12 13l2.5 5L16 12"/>',
+  flag: '<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',
+  hammer: '<path d="m15 12-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 15 22 10.6 13.4 2 9 6.4z"/>',
+});
+
+/* =================== UTILITI =================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+const BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+const DAY = 864e5;
+const rm = n => Number(n || 0).toLocaleString('en-MY', { maximumFractionDigits: 0 });
+const RM = n => 'RM ' + rm(n);
+const RMs = n => { n = +n || 0; return n >= 1e6 ? 'RM ' + (n / 1e6).toFixed(2) + ' juta' : n >= 1e4 ? 'RM ' + (n / 1e3).toFixed(0) + ' ribu' : 'RM ' + rm(n); };
+const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const parseDb = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T00:00:00') : new Date(d);
+const fd = d => { if (!d) return '-'; d = parseDb(d); if (isNaN(d)) return '-'; return d.getDate() + ' ' + BULAN[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear(); };
+const fdl = d => { d = new Date(d); return HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); };
+const ft = d => { d = parseDb(d); let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0'); const s = h < 12 ? 'pagi' : h < 19 ? 'petang' : 'malam'; h = h % 12 || 12; return `${h}:${m} ${s}`; };
+const fdt = d => fd(d) + ', ' + ft(d);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dash = v => v === null || v === undefined || v === '' ? '-' : v;
+const pColor = v => v >= 100 ? '#16a34a' : v >= 60 ? '#2563eb' : v >= 30 ? '#f59e0b' : '#ef4444';
+/* warna status ikut sistem PPRS asal */
+const STBG = { 'Dalam Semakan': ['#fff1d6', '#8a5a00'], 'Disyorkan': ['#e8f0fe', '#1a56b8'], 'Tidak Disyorkan': ['#fdecea', '#b42318'], 'Dibawa ke Mesyuarat FGD': ['#efe8fd', '#5b33b5'], 'Diluluskan': ['#e3f5ec', '#11734b'], 'Ditolak': ['#fdecea', '#b42318'], 'Dalam Pelaksanaan': ['#e0f2f7', '#0b6178'], 'Siap': ['#0f5c4d', '#ffffff'] };
+const STC = { 'Dalam Semakan': '#f59e0b', 'Disyorkan': '#3b82f6', 'Tidak Disyorkan': '#f87171', 'Dibawa ke Mesyuarat FGD': '#8b5cf6', 'Diluluskan': '#16a34a', 'Ditolak': '#b91c1c', 'Dalam Pelaksanaan': '#0891b2', 'Siap': '#0f5c4d' };
+const tag = s => { const c = STBG[s] || ['#eef0f4', '#475569']; return `<span class="tag" style="background:${c[0]};color:${c[1]}">${esc(s)}</span>`; };
+const ssTag = s => `<span class="tag ss-${esc(String(s).split(' ')[0])}">${esc(s)}</span>`;
+const pbar = (v, c) => `<div class="pbar"><i style="width:${clamp(+v || 0, 0, 100)}%;background:${c || pColor(v)}"></i></div>`;
+const emptyBox = (m, i = 'layers') => `<div class="empty">${ic(i, 46, 1.5)}<div>${m}</div></div>`;
+const opt = (arr, sel, all) => (all != null ? `<option value="">${all}</option>` : '') + arr.map(x => { const [v, l] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(v)}" ${String(sel) === String(v) ? 'selected' : ''}>${esc(l)}</option>`; }).join('');
+const dl = (id, arr) => `<datalist id="${id}">${(arr || []).map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
+const amaranHtml = p => p.amaran && p.amaran.length ? `<span class="tag" style="background:#fde2e2;color:#c81e1e" title="${esc(p.amaran.join('; '))}">${ic('alert', 13)} ${p.amaran.length}</span>` : '';
+/* Huraikan No. KP: umur & jantina (sama seperti pelayan) */
+function kpInfo(v) {
+  const d = String(v || '').replace(/[\s-]/g, ''); if (!/^\d{12}$/.test(d)) return null;
+  const now = new Date(), yy = +d.slice(0, 2), mm = +d.slice(2, 4), dd = +d.slice(4, 6);
+  let y = (yy <= now.getFullYear() % 100 ? 2000 : 1900) + yy, b = new Date(y, mm - 1, dd);
+  if (b > now) { y -= 100; b = new Date(y, mm - 1, dd); }
+  if (b.getMonth() !== mm - 1 || b.getDate() !== dd) return null;
+  let u = now.getFullYear() - y; if (now.getMonth() < mm - 1 || (now.getMonth() === mm - 1 && now.getDate() < dd)) u--;
+  return { umur: u, jantina: +d[11] % 2 ? 'Lelaki' : 'Perempuan', format: d.slice(0, 6) + '-' + d.slice(6, 8) + '-' + d.slice(8) };
+}
+
+/* =================== STATE & API =================== */
+const S = { me: null, meta: null, notif: [], live: false, page: 1, sort: { k: 'rujukan', d: -1 } };
+let F = Object.assign({ dun: '', tahun: '', jenis: '', kategori: '', status: '', q: '' }, JSON.parse(sessionStorage.getItem('pprs_f') || '{}'));
+const saveF = () => sessionStorage.setItem('pprs_f', JSON.stringify(F));
+const UI = { gal: 'Semua', rep: 'dun', repF: { dun: '', jenis: '', tahun: '', status: '', bil_fgd: '', bulan: todayIso().slice(0, 7), tahunT: new Date().getFullYear() }, vf: '' };
+
+function gsErr(e, rej) {
+  const m = String((e && e.message) || e || 'Ralat').replace(/^(Exception|Error): /, '');
+  if (m.includes('SESI_TAMAT')) { setToken(''); S.me = null; stopLive(); renderLogin('Sesi anda telah tamat. Sila log masuk semula.'); return rej(new Error('401')); }
+  if (m.includes('TUKAR_KATA_LALUAN')) { if (S.me) S.me.tukar_kata_laluan = true; renderChangePw(); return rej(new Error('403')); }
+  rej(new Error(m));
+}
+const IS_APP = !!window.PPRS_API && !(window.google && google.script && google.script.run);
+function gs(fn, ...args) {
+  return new Promise((res, rej) => {
+    if (IS_APP) {
+      /* app telefon: panggil pelayan melalui API JSON (tanpa akaun Google) – sama seperti app KKDW */
+      fetch(window.PPRS_API, { method: 'POST', body: JSON.stringify({ fn, args }) })
+        .then(r => r.json()).then(j => j.ok ? res(j.data) : gsErr(j.error, rej))
+        .catch(() => gsErr('Tiada sambungan internet atau pelayan tidak dapat dicapai. Sila cuba lagi.', rej));
+      return;
+    }
+    google.script.run.withSuccessHandler(res).withFailureHandler(e => gsErr(e, rej))[fn](...args);
+  });
+}
+const call = (fn, ...args) => gs(fn, S.token, ...args);
+function getToken() { try { return localStorage.getItem('pprs_token') || ''; } catch (e) { return S._tok || ''; } }
+function setToken(t) { S.token = t; S._tok = t; try { t ? localStorage.setItem('pprs_token', t) : localStorage.removeItem('pprs_token'); } catch (e) { } }
+const fo = (keys = ['dun', 'tahun', 'jenis', 'kategori', 'status', 'q']) => Object.fromEntries(keys.map(k => [k, F[k]]).filter(([, v]) => v !== '' && v != null));
+/* gambar: dimuat dari Google Drive melalui pelayan, dicache dalam pelayar */
+const PHOTO = new Map(); let photoQ = [], photoBusy = 0;
+function hydratePhotos() {
+  document.querySelectorAll('img[data-gid]:not([src])').forEach(img => { const id = img.dataset.gid; if (PHOTO.has(id)) { img.src = PHOTO.get(id); return; } photoQ.push(img); });
+  pumpPhotos();
+}
+function pumpPhotos() {
+  while (photoBusy < 4 && photoQ.length) {
+    const img = photoQ.shift(), id = img.dataset.gid;
+    if (PHOTO.has(id)) { img.src = PHOTO.get(id); continue; }
+    photoBusy++;
+    call('apiPhoto', +id).then(src => { PHOTO.set(id, src); document.querySelectorAll(`img[data-gid="${id}"]`).forEach(x => x.src = src); })
+      .catch(() => { }).finally(() => { photoBusy--; pumpPhotos(); });
+  }
+}
+/* kecilkan gambar sebelum dimuat naik ikut Tetapan (saiz & kualiti) */
+function readImages(files) {
+  return Promise.all([...(files || [])].filter(f => f.type.startsWith('image/')).slice(0, 12).map(f => new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => { const G = (S.meta && S.meta.gambar) || { saiz: 1600, kualiti: 'Sederhana' }, Q = { Rendah: .6, Sederhana: .75, Tinggi: .88 }[G.kualiti] || .75, m = G.saiz || 1600, sc = Math.min(1, m / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res({ type: 'image/jpeg', data: c.toDataURL('image/jpeg', Q) }); }; im.onerror = () => res(null); im.src = r.result; };
+    r.readAsDataURL(f);
+  }))).then(a => a.filter(Boolean));
+}
+/* eksport laporan (dijana dalam pelayar) */
+const MONEY_H = h => /\(RM\)/.test(h);
+const fmtCell = (h, v) => typeof v === 'number' ? (MONEY_H(h) ? v.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString('en-MY')) : String(v ?? '');
+const fileName = r => r.tajuk.replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') + '_' + todayIso();
+function exportXlsx(r) {
+  if (!window.XLSX) return toast('Pustaka Excel gagal dimuatkan. Semak sambungan internet.', true);
+  const wb = XLSX.utils.book_new(), used = {};
+  const headRows = [[r.pejabat || ''], ['SISTEM PANGKALAN DATA PPRS'], [r.tajuk.toUpperCase()], [r.skop], ['Dijana: ' + fdt(r.dijana) + ' oleh ' + r.oleh], []];
+  const add = (name, aoa, widths) => { let n = name.replace(/[\\/?*[\]:]/g, '').slice(0, 28) || 'Laporan', b = n, i = 2; while (used[n]) n = b.slice(0, 25) + ' ' + i++; used[n] = 1; const ws = XLSX.utils.aoa_to_sheet(aoa); if (widths) ws['!cols'] = widths.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, n); };
+  if (r.ringkasan) add('Ringkasan', headRows.concat(r.ringkasan), [40, 24]);
+  r.seksyen.forEach(sx => {
+    const aoa = headRows.concat([[sx.tajuk], ['Bil.'].concat(sx.head)], sx.rows.map((row, i) => [i + 1].concat(row)), sx.total ? [[''].concat(sx.total)] : [], sx.nota ? [[], [sx.nota]] : []);
+    add(sx.tajuk, aoa, [6].concat(sx.head.map((h, i) => Math.min(45, Math.max(12, h.length + 2, ...sx.rows.slice(0, 200).map(x => String(x[i] ?? '').length + 2))))));
+  });
+  XLSX.writeFile(wb, fileName(r) + '.xlsx'); toast('Fail Excel dimuat turun');
+}
+function exportPdf(r) {
+  if (!window.jspdf) return toast('Pustaka PDF gagal dimuatkan. Semak sambungan internet.', true);
+  const doc = new jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+  doc.setFillColor(17, 17, 17); doc.rect(32, 26, W - 64, 44, 'F'); doc.setFillColor(252, 209, 22); doc.rect(32, 70, (W - 64) / 2, 3, 'F'); doc.setFillColor(200, 16, 46); doc.rect(32 + (W - 64) / 2, 70, (W - 64) / 4, 3, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('SISTEM PANGKALAN DATA PPRS', 44, 45); doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text((r.pejabat || '') + '  ·  Program Perumahan Rakyat Sejahtera', 44, 60);
+  doc.setTextColor(20, 33, 61); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(r.tajuk.toUpperCase(), W / 2, 92, { align: 'center' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(71, 85, 105); doc.text(r.skop + '  |  Dijana: ' + fdt(r.dijana) + ' oleh ' + r.oleh, W / 2, 106, { align: 'center' });
+  let y = 120;
+  if (r.ringkasan) { doc.autoTable({ startY: y, body: r.ringkasan.map(([k, v]) => [k, fmtCell(/RM/.test(k) ? '(RM)' : '', v)]), theme: 'grid', styles: { fontSize: 8.5 }, columnStyles: { 0: { cellWidth: 220, fillColor: [255, 248, 214] }, 1: { fontStyle: 'bold' } }, margin: { left: 32, right: 32 }, tableWidth: 420 }); y = doc.lastAutoTable.finalY + 14; }
+  r.seksyen.forEach(sx => {
+    if (y > H - 90) { doc.addPage(); y = 40; }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(200, 16, 46); doc.text(sx.tajuk, 32, y + 4);
+    const body = sx.rows.map((row, i) => [i + 1].concat(row.map((c, j) => fmtCell(sx.head[j], c))));
+    if (sx.total) body.push([''].concat(sx.total.map((c, j) => fmtCell(sx.head[j], c))));
+    const numCols = {}; sx.head.forEach((h, j) => { if (sx.rows.some(rw => typeof rw[j] === 'number')) numCols[j + 1] = { halign: 'right' }; });
+    doc.autoTable({ startY: y + 10, head: [['Bil.'].concat(sx.head)], body: body.length ? body : [['', 'Tiada rekod.']], theme: 'striped', styles: { fontSize: sx.head.length > 12 ? 6.5 : 7.5, cellPadding: 3 }, headStyles: { fillColor: [17, 17, 17], textColor: [252, 209, 22] }, columnStyles: numCols, margin: { left: 32, right: 32 },
+      didParseCell: d => { if (sx.total && d.section === 'body' && d.row.index === body.length - 1) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fillColor = [255, 243, 196]; } } });
+    y = doc.lastAutoTable.finalY + (sx.nota ? 12 : 18);
+    if (sx.nota) { doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139); doc.text(sx.nota, 32, y); y += 14; }
+  });
+  const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(148, 163, 184); doc.text(`Muka surat ${i} / ${n}  ·  Dokumen dijana oleh sistem`, W - 32, H - 16, { align: 'right' }); }
+  doc.save(fileName(r) + '.pdf'); toast('Fail PDF dimuat turun');
+}
+async function doExport(jenis, params, fmt, btn) {
+  busy(btn, true);
+  try { const r = await call('apiReport', jenis, params); fmt === 'xlsx' ? exportXlsx(r) : exportPdf(r); }
+  catch (e) { toast(e.message, true); } finally { busy(btn, false); }
+}
+const can = {
+  create: () => S.me.peranan !== 'monitoring_officer',
+  users: () => ['super_admin', 'state_admin'].includes(S.me.peranan),
+  admin: () => S.me.peranan === 'super_admin',
+  lulus: () => ['super_admin', 'state_admin'].includes(S.me.peranan),
+};
+
+/* =================== UI ASAS =================== */
+function toast(m, err) { const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.innerHTML = ic(err ? 'alert' : 'check', 18) + esc(m); $('#toasts').append(t); setTimeout(() => t.remove(), err ? 6000 : 3500); }
+function openModal(title, html, wide) { $('#mTitle').textContent = title; $('#mBody').innerHTML = html; $('#mClose').innerHTML = ic('x'); $('.modal').style.maxWidth = wide ? '820px' : '640px'; $('#modal').classList.add('show'); }
+function closeModal() { $('#modal').classList.remove('show'); if (S.pendingRefresh) { S.pendingRefresh = false; render(true); } }
+const charts = [];
+function mkChart(id, cfg) { const el = document.getElementById(id); if (!el || !window.Chart) return; charts.push(new Chart(el, cfg)); }
+function killCharts() { charts.splice(0).forEach(c => c.destroy()); }
+if (window.Chart) { Chart.defaults.font.family = 'Inter, "Segoe UI", Roboto, system-ui, sans-serif'; Chart.defaults.color = '#475569'; Chart.defaults.plugins.legend.labels.boxWidth = 12; }
+const busy = (btn, on) => { if (!btn) return; btn.disabled = on; if (on) { btn.dataset.t = btn.innerHTML; btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span> Memproses...'; } else if (btn.dataset.t) btn.innerHTML = btn.dataset.t; };
+/* borang → objek; kotak semak berganda (kumpulan sasar, bantuan lain, DUN) digabung dengan koma */
+const formObj = f => { const fd = new FormData(f), o = {}; for (const k of new Set(fd.keys())) { let v = fd.getAll(k).filter(x => !(x instanceof File)); if (v.length > 1) v = v.map(x => String(x).trim()).filter(Boolean); o[k] = v.length > 1 ? v.join(', ') : (v[0] ?? ''); } return o; };
+
+/* =================== LOG MASUK =================== */
+function renderLogin(msg, info) {
+  killCharts();
+  $('#root').innerHTML = `<div class="login-wrap">
+   <div class="login-art">
+    <div style="display:flex;gap:14px;align-items:center;position:relative;z-index:2"><div style="width:56px;height:56px">${LOGO}</div><div><b style="font-size:17px">Sistem Pangkalan Data PPRS</b><div style="opacity:.8;font-size:13px">Program Perumahan Rakyat Sejahtera · Daerah Kuala Pilah</div></div></div>
+    <div style="position:relative;z-index:2"><h1>Pengurusan permohonan bantuan rumah secara berpusat</h1><p>Daftar permohonan bina baharu dan baik pulih rumah, semak status e-Kasih, bawa ke Mesyuarat FGD, pantau kelulusan dan pelaksanaan sehingga siap.</p></div>
+    <div class="feat"><div>${ic('idcard', 22)} Rekod pemohon & e-Kasih</div><div>${ic('flag', 22)} Status & Mesyuarat FGD</div><div>${ic('camera', 22)} Gambar & lawatan tapak</div><div>${ic('file', 22)} Dokumen Word, PDF & Excel</div></div>
+    <svg style="position:absolute;right:-40px;bottom:-20px;width:70%;opacity:.12" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="1.5"><path d="M6 30 32 8l26 22"/><path d="M12 26v30h40V26"/><path d="M27 56V40h10v16"/></svg>
+   </div>
+   <div class="login-form"><form data-form="login" autocomplete="on">
+    <div style="color:var(--blue);margin-bottom:10px">${ic('shield', 36, 1.8)}</div>
+    <h2>Log Masuk</h2><p class="muted" style="margin:0 0 22px">Masukkan ID pengguna (atau emel) dan kata laluan anda.</p>
+    ${msg ? `<div class="${info ? 'info-box' : 'err-box'}">${esc(msg)}</div>` : ''}<div id="loginErr"></div>
+    <div class="fld"><label for="lu">ID Pengguna / Emel</label><input id="lu" name="username" autocomplete="username" required autofocus></div>
+    <div class="fld"><label for="lp">Kata Laluan</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn primary" type="submit">${ic('lock', 18)} Log Masuk</button>
+    <p class="muted" style="font-size:12px;margin-top:18px;text-align:center">Akses terhad kepada pegawai yang diberi kebenaran sahaja.<br>Lupa kata laluan? Hubungi Admin PPRS.${IS_APP ? '' : '<br>Belum ada kata laluan? Log masuk di PC dengan akaun Google @ns.gov.my, kemudian tetapkan di <b>Tetapan</b>.'}</p>
+   </form></div></div>`;
+}
+function renderChangePw() {
+  $('#root').innerHTML = `<div class="login-wrap"><div class="login-art"><div style="display:flex;gap:14px;align-items:center"><div style="width:56px;height:56px">${LOGO}</div><b style="font-size:17px">Sistem Pangkalan Data PPRS</b></div><div><h1>Tetapkan kata laluan baharu</h1><p>Demi keselamatan, anda perlu menukar kata laluan sementara sebelum menggunakan sistem.</p></div><div></div></div>
+  <div class="login-form"><form data-form="forcePw"><h2>Tukar Kata Laluan</h2><p class="muted" style="margin:0 0 18px">Log masuk sebagai <b>${esc(S.me.username)}</b></p><div id="pwErr"></div>
+   <div class="fld"><label>Kata Laluan Semasa / Sementara</label><input name="lama" type="password" autocomplete="current-password" required></div>
+   <div class="fld"><label>Kata Laluan Baharu</label><input name="baharu" type="password" autocomplete="new-password" minlength="8" required><div class="hint">Sekurang-kurangnya 8 aksara, mengandungi huruf dan nombor.</div></div>
+   <div class="fld"><label>Sahkan Kata Laluan Baharu</label><input name="sah" type="password" autocomplete="new-password" required></div>
+   <button class="btn primary">${ic('key', 18)} Simpan & Teruskan</button>
+   <p style="text-align:center;margin-top:14px"><a href="#" data-act="logout" style="color:var(--blue)">Log keluar</a></p></form></div></div>`;
+}
+
+/* =================== SHELL =================== */
+const NAV = [
+  { h: '#/dashboard', l: 'Dashboard', i: 'home' },
+  { h: '#/daftar', l: 'Daftar Permohonan', i: 'plusSq', show: () => can.create() },
+  { h: '#/senarai', l: 'Senarai Permohonan', i: 'list' },
+  { h: '#/pemantauan', l: 'Pemantauan', i: 'chart', badge: true },
+  { h: '#/lawatan', l: 'Lawatan Tapak', i: 'pin' },
+  { h: '#/laporan', l: 'Laporan', i: 'file' },
+  { h: '#/pengguna', l: 'Pengguna', i: 'users', show: () => can.users() },
+  { h: '#/tetapan', l: 'Tetapan', i: 'gear' },
+];
+const userScope = () => S.me && S.me.dun && !['super_admin', 'state_admin'].includes(S.me.peranan) ? 'DUN ' + S.me.dun : 'Daerah Kuala Pilah';
+const scopeLabel = (f = F) => f.dun ? 'DUN ' + f.dun : userScope();
+function renderShell() {
+  $('#root').innerHTML = `<div class="app">
+  <aside class="sidebar" id="sidebar">
+   <div class="brand"><div class="logo">${LOGO}</div><div><b>Sistem Pangkalan Data PPRS</b><small>Program Perumahan Rakyat Sejahtera</small></div></div>
+   <nav class="nav" id="nav"></nav>
+   <div style="padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;position:relative;z-index:2"><a href="#" data-act="logout" style="display:flex;gap:10px;align-items:center;color:#dbe5f7">${ic('logout', 18)} Log Keluar</a></div>
+  </aside>
+  <div class="overlay" data-act="navClose"></div>
+  <div class="main">
+   <header class="topbar">
+    <svg class="hills" viewBox="0 0 800 88" preserveAspectRatio="xMaxYMax slice"><path d="M0 88 Q120 30 240 60 T480 40 T800 30 V88Z" fill="#c8102e" opacity=".35"/><path d="M100 88 Q260 45 380 70 T620 55 T800 60 V88Z" fill="#fcd116" opacity=".18"/></svg>
+    <button class="menu-btn" data-act="navToggle" aria-label="Menu">${ic('menu', 30, 2.2)}</button>
+    <div class="tb-title"><h1>Sistem Pangkalan Data PPRS</h1><p id="tbSub"></p></div>
+    <div class="tb-right">
+     <div class="live off" id="live" title="Kemas kini masa nyata"><i></i><span>Menyambung...</span></div>
+     <button class="bell" data-act="notif" aria-label="Notifikasi" id="bellBtn">${ic('bell', 26)}</button>
+     <a class="user" href="#/tetapan"><div class="avatar">${ic('user', 24, 2.2)}</div><div class="uname"><b>${esc(S.me.nama)}</b><small>${esc(S.me.peranan_label)}${S.me.dun ? ' · ' + esc(S.me.dun) : ''}</small></div></a>
+    </div>
+    <div class="dd" id="notif"></div>
+   </header>
+   <main class="content" id="view"></main>
+  </div></div>`;
+}
+function renderNav() {
+  const h = location.hash || '#/dashboard';
+  const nav = $('#nav'); if (!nav) return;
+  nav.innerHTML = NAV.filter(n => !n.show || n.show()).map(n => `<a href="${n.h}" class="${h === n.h || h.startsWith(n.h + '/') || (n.h === '#/senarai' && h.startsWith('#/permohonan')) || (n.h === '#/daftar' && h.startsWith('#/daftar')) ? 'active' : ''}">${ic(n.i, 22)}<span>${n.l}</span>${n.badge && S.notif.length ? `<span class="badge-n">${S.notif.length}</span>` : ''}</a>`).join('');
+  $('#tbSub').textContent = (S.meta ? S.meta.nama_pejabat + ' · ' : '') + userScope();
+  const b = $('#bellBtn'); if (b) b.innerHTML = ic('bell', 26) + (S.notif.length ? `<span class="cnt">${S.notif.length > 99 ? '99+' : S.notif.length}</span>` : '');
+}
+async function loadNotif() {
+  try { const P = await call('apiList', { amaran: 1 }); S.notif = P.map(p => ({ p, m: p.amaran.join(' · ') })); renderNav(); } catch { }
+}
+
+/* =================== MASA NYATA =================== */
+let pollT;
+function startLive() {
+  stopLive(); setLive(true);
+  pollT = setInterval(async () => {
+    if (document.hidden || !S.me) return;
+    try {
+      const v = await call('apiVersion');
+      if (S.ver && v !== S.ver) { loadNotif(); if ($('#modal').classList.contains('show') || /^#\/(daftar|tetapan)/.test(location.hash || '')) S.pendingRefresh = true; else render(true); }
+      S.ver = v; setLive(true);
+    } catch (e) { setLive(false); }
+  }, 20000);
+}
+function stopLive() { if (pollT) clearInterval(pollT); pollT = null; }
+function setLive(on) { S.live = on; const l = $('#live'); if (!l) return; l.classList.toggle('off', !on); l.querySelector('span').textContent = on ? 'Auto-kemas kini' : 'Menyambung...'; }
+async function loadMeta() { S.meta = await call('apiMeta'); }
+
+/* =================== ROUTER =================== */
+let renderSeq = 0;
+async function render(silent) {
+  if (!S.me) return;
+  renderNav();
+  const parts = (location.hash || '#/dashboard').slice(2).split('/');
+  const pages = { dashboard: pgDash, daftar: pgDaftar, senarai: pgSenarai, permohonan: pgPermohonan, pemantauan: pgPemantauan, lawatan: pgLawatan, laporan: pgLaporan, pengguna: pgPengguna, tetapan: pgTetapan };
+  const fn = pages[parts[0]] || pgDash;
+  const v = $('#view'); const seq = ++renderSeq; const y = window.scrollY;
+  if (!silent) v.innerHTML = '<div class="loading"><div class="spin"></div></div>';
+  try {
+    const post = [];
+    const html = await fn(parts[1], parts[2], post);
+    if (seq !== renderSeq) return;
+    killCharts(); v.innerHTML = html; post.forEach(f => f()); hydratePhotos();
+    if (silent) window.scrollTo(0, y);
+  } catch (e) { if (e.message !== '401' && e.message !== '403' && seq === renderSeq) v.innerHTML = `<div class="card">${emptyBox('Ralat: ' + esc(e.message), 'alert')}</div>`; }
+}
+window.addEventListener('hashchange', () => { document.body.classList.remove('nav-open'); S.page = 1; render(); window.scrollTo(0, 0); });
+const go = h => { if (location.hash === h) render(); else location.hash = h; };
+
+/* =================== BAR PENAPIS =================== */
+const STATUS_GRP = () => [['_proses', '— Semua Dalam Proses —'], ['_lulus', '— Semua Diluluskan —'], ['_tolak', '— Semua Ditolak / Tidak Disyorkan —']].concat(S.meta.status);
+function filterBar(keys = ['dun', 'tahun', 'jenis', 'kategori', 'status'], extra = '') {
+  const parts = [];
+  if (keys.includes('dun') && S.meta.dun.length > 1) parts.push(`<select data-change="f" name="dun">${opt(S.meta.dun, F.dun, 'Semua DUN')}</select>`);
+  if (keys.includes('tahun')) parts.push(`<select data-change="f" name="tahun">${opt(S.meta.tahun, F.tahun, 'Semua Tahun')}</select>`);
+  if (keys.includes('jenis')) parts.push(`<select data-change="f" name="jenis">${opt(S.meta.jenis_bantuan, F.jenis, 'Semua Jenis Bantuan')}</select>`);
+  if (keys.includes('kategori')) parts.push(`<select data-change="f" name="kategori">${opt(S.meta.kategori, F.kategori, 'Semua Kategori e-Kasih')}</select>`);
+  if (keys.includes('status')) parts.push(`<select data-change="f" name="status">${opt(STATUS_GRP(), F.status, 'Semua Status')}</select>`);
+  const active = ['dun', 'tahun', 'jenis', 'kategori', 'status'].some(k => keys.includes(k) && F[k]);
+  return `<div class="filterbar no-print"><span class="lbl">${ic('filter', 16)} Tapis</span>${parts.join('')}${extra}${active ? `<button class="btn ghost sm" data-act="clearF">${ic('x', 15)} Set semula</button>` : ''}</div>`;
+}
+
+/* =================== DASHBOARD =================== */
+async function pgDash(a, b, post) {
+  const d = await call('apiDashboard', fo(['dun', 'tahun', 'jenis', 'kategori', 'status']));
+  const k = d.kpi;
+  const kpi = (cls, icon, lbl, val, st, money, sub) => `<div class="kpi small ${cls}" ${st != null ? `data-act="kpi" data-st="${st}"` : ''}><div class="circ">${ic(icon, 26, 1.8)}</div><div style="min-width:0"><div class="lbl">${lbl}</div><div class="val ${money ? 'money' : ''}">${val}</div>${sub ? `<div style="font-size:12px;opacity:.9">${sub}</div>` : ''}</div>${WM}</div>`;
+  post.push(() => {
+    mkChart('cTrend', { type: 'bar', data: { labels: d.trend.map(t => { const [y, m] = t.bulan.split('-'); return BULAN[+m - 1].slice(0, 3) + ' ' + y.slice(2); }), datasets: [{ type: 'bar', label: 'Permohonan diterima', data: d.trend.map(t => t.diterima), backgroundColor: '#f2c200', borderRadius: 4 }, { type: 'line', label: 'Diluluskan', data: d.trend.map(t => t.lulus), borderColor: '#16a34a', backgroundColor: '#16a34a', tension: .3, pointRadius: 3 }, { type: 'line', label: 'Siap', data: d.trend.map(t => t.siap), borderColor: '#0f5c4d', borderDash: [6, 4], tension: .3, pointRadius: 2 }] }, options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'bottom' } } } });
+    mkChart('cStatus', { type: 'doughnut', data: { labels: S.meta.status, datasets: [{ data: S.meta.status.map(s => k.ikut_status[s] || 0), backgroundColor: S.meta.status.map(s => STC[s]), borderWidth: 2 }] }, options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } } });
+    const stk = [['Dalam Proses', 'proses', '#f59e0b'], ['Diluluskan', 'diluluskan', '#16a34a'], ['Dalam Pelaksanaan', 'pelaksanaan', '#0891b2'], ['Siap', 'siap', '#0f5c4d'], ['Ditolak', 'tolak', '#dc2626']];
+    mkChart('cJenis', { type: 'bar', data: { labels: d.byJenis.map(x => x.jenis), datasets: stk.map(([l, key, c]) => ({ label: l, data: d.byJenis.map(x => x[key]), backgroundColor: c, borderRadius: 4 })) }, options: { indexAxis: 'y', maintainAspectRatio: false, scales: { x: { stacked: true, ticks: { precision: 0 } }, y: { stacked: true } }, plugins: { legend: { position: 'bottom' } } } });
+    mkChart('cKat', { type: 'bar', data: { labels: d.byKategori.map(x => x.kategori), datasets: [{ label: 'Permohonan', data: d.byKategori.map(x => x.jumlah), backgroundColor: '#1f1f1f', borderRadius: 4 }, { label: 'Diluluskan', data: d.byKategori.map(x => x.lulus), backgroundColor: '#16a34a', borderRadius: 4 }] }, options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'bottom' } } } });
+  });
+  return `
+  <div class="page-head"><div><h2>Selamat Datang, ${esc(S.me.nama)}</h2><p>Ringkasan permohonan Program Perumahan Rakyat Sejahtera · ${esc(scopeLabel())}</p></div><div class="datebox">${ic('cal', 20)} ${fdl(new Date())}</div></div>
+  ${filterBar()}
+  <div class="grid kpis6">
+   ${kpi('k-blue', 'layers', 'Jumlah Permohonan', k.jumlah, '', 0, `${k.bina} bina baharu · ${k.baiki} baik pulih`)}
+   ${kpi('k-orange', 'hourglass', 'Dalam Proses', k.proses, '_proses', 0, `${k.fgd} dibawa ke Mesyuarat FGD`)}
+   ${kpi('k-green', 'check', 'Diluluskan', k.lulus, '_lulus', 0, `${k.pelaksanaan} dalam pelaksanaan`)}
+   ${kpi('k-teal', 'house', 'Rumah Siap', k.siap, 'Siap')}
+   ${kpi('k-red', 'xcircle', 'Ditolak / Tidak Disyorkan', k.tolak, '_tolak')}
+   <div class="kpi small k-navy" data-act="goAmaran"><div class="circ">${ic('alert', 26, 1.8)}</div><div style="min-width:0"><div class="lbl">Perlu Perhatian (Amaran)</div><div class="val">${k.amaran}</div><div style="font-size:12px;opacity:.9">KP berganda, menunggu lama, lewat</div></div>${WM}</div>
+  </div>
+  <div class="grid row3" style="margin-top:18px">
+   <div class="card"><h3>${ic('trend', 22, 1.8)} Permohonan & Kelulusan (12 bulan)</h3><div class="chart-box"><canvas id="cTrend"></canvas></div></div>
+   <div class="card"><h3>Status Permohonan</h3><div class="chart-box"><canvas id="cStatus"></canvas></div></div>
+   <div class="card"><h3>Kumpulan Sasar</h3>
+    <div class="dual">${d.sasar.map(x => `<div><div class="lab"><span>${esc(x.k)}</span><b>${x.n}</b></div>${pbar(k.jumlah ? x.n / k.jumlah * 100 : 0, '#8b5cf6')}</div>`).join('')}</div>
+    <div class="dual" style="margin-top:16px"><div class="lab"><span>Kadar kelulusan (lulus ÷ diputuskan)</span><b>${k.lulus + k.tolak ? Math.round(k.lulus / (k.lulus + k.tolak) * 100) : 0}%</b></div></div></div>
+  </div>
+  ${dunSection(d.byDun)}
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:18px">
+   <div class="card"><h3>Status Mengikut Jenis Bantuan</h3><div class="chart-box sm"><canvas id="cJenis"></canvas></div></div>
+   <div class="card"><h3>Mengikut Kategori e-Kasih</h3><div class="chart-box sm"><canvas id="cKat"></canvas></div></div>
+  </div>
+  <div class="grid row2" style="margin-top:18px">
+   <div class="card"><h3>${ic('file', 22, 1.8)} Permohonan Dikemaskini Terkini<span class="spacer"></span>${can.create() ? `<a class="btn primary sm" href="#/daftar">${ic('plusSq', 16)} Daftar Permohonan</a>` : ''}</h3>${appTable(d.terkini)}<div style="text-align:right;margin-top:10px"><a href="#/senarai" style="color:var(--blue);font-weight:600">Lihat semua permohonan →</a></div></div>
+   <div class="grid" style="align-content:start">
+    <div class="card"><h3 style="color:var(--red)">${ic('alert', 22, 1.8)} Amaran</h3>${d.amaran.length ? d.amaran.map(p => `<div class="dd-i" style="padding:10px 0" data-act="open" data-id="${p.id}"><div style="flex:1"><b style="font-size:13.5px">${esc(p.nama)}</b> <small class="muted">${esc(p.rujukan)}</small><br><small style="color:#b42318">${esc(p.amaran.join(' · '))}</small></div></div>`).join('') + `<div style="text-align:right;margin-top:6px"><a href="#/pemantauan/amaran" style="color:var(--blue);font-weight:600;font-size:13px">Lihat semua →</a></div>` : emptyBox('Tiada amaran', 'check')}</div>
+    <div class="card"><h3>${ic('clock', 22, 1.8)} Aktiviti Terkini</h3><div class="acts">${d.aktiviti.length ? d.aktiviti.map(actItem).join('') : emptyBox('Tiada aktiviti', 'clock')}</div></div>
+   </div>
+  </div>`;
+}
+function donut(v, size = 150, stroke = 16, color = '#16a34a') { const r = (size - stroke) / 2, c = 2 * Math.PI * r; v = clamp(+v || 0, 0, 100); return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#e8edf3" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c * v / 100} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${size * .2}" font-weight="800" fill="#14213d">${Math.round(v)}%</text></svg>`; }
+function dunSection(rows) {
+  const T = rows.reduce((a, x) => { ['jumlah', 'proses', 'fgd', 'lulus', 'pelaksanaan', 'siap', 'tolak'].forEach(k => a[k] = (a[k] || 0) + x[k]); return a; }, {});
+  return `<div class="state-sec"><div class="state-head"><h3>${ic('map', 20)} DAERAH KUALA PILAH · MENGIKUT DUN</h3>
+   <div class="mini"><span><b>${T.jumlah}</b>Permohonan</span><span><b style="color:#fdba74">${T.proses}</b>Dalam Proses</span><span><b style="color:#86efac">${T.lulus}</b>Diluluskan</span><span><b style="color:#7dd3fc">${T.siap}</b>Siap</span><span><b style="color:#fca5a5">${T.tolak}</b>Ditolak</span></div></div>
+   <div class="state-body"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>DUN</th><th class="num">Jumlah</th><th class="num">Dalam Proses</th><th class="num">FGD</th><th class="num">Diluluskan</th><th class="num">Pelaksanaan</th><th class="num">Siap</th><th class="num">Ditolak</th><th>Kadar Kelulusan</th></tr></thead><tbody>
+   ${rows.map(d => { const kd = d.lulus + d.tolak ? Math.round(d.lulus / (d.lulus + d.tolak) * 100) : 0; return `<tr class="click" data-act="toDun" data-d="${esc(d.dun)}"><td class="nm">${esc(d.dun)}</td><td class="num"><b>${d.jumlah}</b></td><td class="num">${d.proses}</td><td class="num">${d.fgd}</td><td class="num">${d.lulus}</td><td class="num">${d.pelaksanaan}</td><td class="num">${d.siap}</td><td class="num" style="color:${d.tolak ? 'var(--red)' : 'inherit'}">${d.tolak}</td><td class="pcell"><b>${kd}%</b>${pbar(kd, '#16a34a')}</td></tr>`; }).join('')}
+   </tbody></table></div></div></div>`;
+}
+function actItem(a) {
+  const m = { update: ['hammer', '#0891b2'], visit: ['pin', '#2563eb'], photo: ['camera', '#8b5cf6'], new: ['plusSq', '#f08a1c'], edit: ['edit', '#64748b'], delete: ['trash', '#dc2626'], user: ['user', '#0d6577'], status: ['flag', '#16a34a'], doc: ['word', '#1f4e8c'] }[a.jenis] || ['clock', '#64748b'];
+  return `<div class="act" ${a.permohonan_id ? `style="cursor:pointer" data-act="open" data-id="${a.permohonan_id}"` : ''}><div class="dot" style="background:${m[1]}">${ic(m[0], 15, 2.4)}</div><div><b>${esc(a.teks)}</b><div class="s">${esc(a.sub || '')}</div><small>${fdt(a.masa)}${a.oleh ? ' · ' + esc(a.oleh) : ''}</small></div></div>`;
+}
+function appTable(rows) {
+  if (!rows.length) return emptyBox('Tiada permohonan ditemui');
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bil.</th><th>Pemohon</th><th>DUN / Kampung</th><th>Jenis</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map((p, i) => `<tr class="click" data-act="open" data-id="${p.id}"><td>${i + 1}</td><td class="nm">${esc(p.nama)} ${amaranHtml(p)}<br><small class="muted">${esc(p.rujukan)}</small></td><td>${esc(p.dun || '-')}<br><small class="muted">${esc(p.kampung || '')}</small></td><td>${esc(p.jenis_bantuan)}</td><td>${tag(p.status)}</td><td><span class="icon-btn">${ic('eye', 20)}</span></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* =================== SENARAI PERMOHONAN =================== */
+let listCache = [];
+async function pgSenarai() {
+  listCache = await call('apiList', fo(['dun', 'tahun', 'jenis', 'kategori', 'status']));
+  return `<div class="page-head"><div><h2>Senarai Permohonan</h2><p id="listCount">${listCache.length} permohonan · ${esc(scopeLabel())}</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="exp" data-k="status" data-fmt="xlsx">${ic('excel', 18)} Excel</button><button class="btn" data-act="exp" data-k="status" data-fmt="pdf">${ic('download', 18)} PDF</button>${can.create() ? `<a class="btn primary" href="#/daftar">${ic('plusSq', 18)} Daftar Permohonan</a>` : ''}</div></div>
+  ${filterBar(undefined, `<div class="search" style="position:relative;flex:1;min-width:220px">${ic('search', 18).replace('class="ic"', 'class="ic" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#64748b"')}<input data-input="q" value="${esc(F.q)}" placeholder="Cari nama, No. KP, no. rujukan, kampung, telefon..." style="width:100%;padding-left:36px"></div>`)}
+  <div class="card"><div id="listArea">${listTable()}</div></div>`;
+}
+function sortedList() {
+  const q = F.q.toLowerCase(); const { k, d } = S.sort;
+  return listCache.filter(p => !q || [p.nama, p.rujukan, p.no_kp, p.kampung, p.mukim, p.dun, p.alamat, p.no_telefon, p.kontraktor, p.bil_fgd].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => { let x = a[k], y = b[k]; if (typeof x === 'number' || typeof y === 'number') { x = +x || 0; y = +y || 0; } else { x = String(x || ''); y = String(y || ''); } return (x > y ? 1 : x < y ? -1 : 0) * d; });
+}
+function listTable() {
+  const r = sortedList(), per = 15, pages = Math.max(1, Math.ceil(r.length / per)); S.page = clamp(S.page, 1, pages);
+  const rows = r.slice((S.page - 1) * per, S.page * per);
+  const lc = $('#listCount'); if (lc) lc.textContent = `${r.length} permohonan · ${scopeLabel()}`;
+  const th = (k, l, c = '') => `<th class="sortable ${c}" data-act="sort" data-k="${k}">${l} ${S.sort.k === k ? (S.sort.d > 0 ? '▲' : '▼') : ''}</th>`;
+  if (!rows.length) return emptyBox('Tiada permohonan sepadan dengan carian');
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bil.</th>${th('rujukan', 'No. Rujukan')}${th('nama', 'Nama Pemohon')}${th('no_kp', 'No. KP')}${th('dun', 'DUN')}<th>Kampung</th>${th('jenis_bantuan', 'Jenis')}${th('kategori', 'e-Kasih')}${th('tarikh_permohonan', 'Tarikh Mohon')}${th('status', 'Status')}<th></th></tr></thead><tbody>
+  ${rows.map((p, i) => `<tr class="click" data-act="open" data-id="${p.id}"><td>${(S.page - 1) * per + i + 1}</td><td style="white-space:nowrap"><b>${esc(p.rujukan)}</b></td><td class="nm">${esc(p.nama)} ${amaranHtml(p)}<br><small class="muted">${p.umur != null ? p.umur + ' thn · ' : ''}${esc(p.jantina || '')}</small></td><td style="white-space:nowrap">${esc(p.no_kp)}</td><td>${esc(p.dun || '-')}</td><td>${esc(p.kampung || '-')}${p.mukim ? `<br><small class="muted">${esc(p.mukim)}</small>` : ''}</td><td>${esc(p.jenis_bantuan)}</td><td>${esc(p.kategori || '-')}</td><td style="white-space:nowrap">${fd(p.tarikh_permohonan)}</td><td>${tag(p.status)}${p.status === 'Dalam Pelaksanaan' ? `<div style="margin-top:4px">${pbar(p.kemajuan)}</div>` : ''}</td><td><span class="icon-btn">${ic('eye', 20)}</span></td></tr>`).join('')}</tbody></table></div>
+  <div class="pager"><span class="muted">Memaparkan ${(S.page - 1) * per + 1}–${Math.min(S.page * per, r.length)} daripada ${r.length}</span><div class="pg">
+   <button ${S.page <= 1 ? 'disabled' : ''} data-act="pg" data-p="${S.page - 1}">‹</button>
+   ${Array.from({ length: pages }, (_, i) => i + 1).filter(n => n === 1 || n === pages || Math.abs(n - S.page) <= 1).map((n, i, a) => (i && n - a[i - 1] > 1 ? '<span style="padding:6px">…</span>' : '') + `<button class="${n === S.page ? 'on' : ''}" data-act="pg" data-p="${n}">${n}</button>`).join('')}
+   <button ${S.page >= pages ? 'disabled' : ''} data-act="pg" data-p="${S.page + 1}">›</button></div></div>`;
+}
+
+/* =================== DAFTAR / EDIT PERMOHONAN =================== */
+async function pgDaftar(id) {
+  if (!can.create()) return `<div class="card">${emptyBox('Peranan anda tidak dibenarkan mendaftar permohonan.', 'lock')}</div>`;
+  const p = id ? await call('apiGet', +id) : null;
+  if (p && !p.boleh.edit) return `<div class="card">${emptyBox('Anda tiada kebenaran mengubah permohonan ini.', 'lock')}</div>`;
+  const M = S.meta, C = M.cadangan;
+  const v = p || { jenis_bantuan: '', daerah: M.daerah[0], dun: F.dun || (M.dun.length === 1 ? M.dun[0] : ''), tarikh_permohonan: todayIso(), kumpulan_sasar: '', bantuan_lain: '' };
+  const val = n => esc(v[n] ?? '');
+  const fl = (n, l, inp, cls = '', req) => `<div class="fld ${cls}"><label for="f_${n}">${l}${req ? ' <span class="req">*</span>' : ''}</label>${inp}</div>`;
+  const inp = (n, t = 'text', extra = '') => `<input id="f_${n}" name="${n}" type="${t}" value="${val(n)}" ${extra}>`;
+  const sel = (n, arr, ph) => `<select id="f_${n}" name="${n}">${opt(arr, v[n] ?? '', ph)}</select>`;
+  const checks = (n, arr) => { const cur = String(v[n] || '').split(',').map(x => x.trim()); const extra = cur.filter(x => x && !arr.includes(x)); return `<div class="chips" style="display:flex;flex-wrap:wrap;gap:8px 18px">${arr.concat(extra).map(x => `<label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" name="${n}" value="${esc(x)}" ${cur.includes(x) ? 'checked' : ''} style="width:auto"> ${esc(x)}</label>`).join('')}</div>`; };
+  const kp = kpInfo(v.no_kp);
+  return `<div class="page-head"><div><h2>${p ? 'Kemaskini Maklumat Permohonan' : 'Daftar Permohonan PPRS'}</h2><p>${p ? esc(p.rujukan) + ' · ' + tag(p.status) : 'No. rujukan (PPRS-tahun-nombor) akan dijana secara automatik'}</p></div></div>
+  <form class="card" data-form="permohonan" data-id="${p ? p.id : ''}" style="max-width:1050px">
+   <div class="form-grid">
+    <div class="form-sec">${ic('user', 18)} A. Maklumat Pemohon</div>
+    ${fl('jenis_bantuan', 'Jenis Bantuan', `<div style="display:flex;gap:18px;padding:8px 0">${M.jenis_bantuan.map(j => `<label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="radio" name="jenis_bantuan" value="${esc(j)}" ${v.jenis_bantuan === j ? 'checked' : ''} required style="width:auto"> ${esc(j)}</label>`).join('')}</div>`, 'full', 1)}
+    ${fl('nama', 'Nama Pemohon', inp('nama', 'text', 'required maxlength="200" placeholder="Nama penuh seperti dalam kad pengenalan" style="text-transform:uppercase"'), 'full', 1)}
+    ${fl('no_kp', 'No. Kad Pengenalan', inp('no_kp', 'text', 'required maxlength="14" placeholder="650101-05-1234" data-input="kp" inputmode="numeric"') + `<div class="hint" id="kpInfo">${kp ? `Umur ${kp.umur} tahun · ${kp.jantina}` : 'Umur dan jantina dikira daripada No. KP'}</div>`, '', 1)}
+    ${fl('no_telefon', 'No. Telefon', inp('no_telefon', 'tel', 'maxlength="20" placeholder="012-3456789"'))}
+    ${fl('pekerjaan', 'Pekerjaan', inp('pekerjaan', 'text', 'list="dlPek" maxlength="200" style="text-transform:uppercase"') + dl('dlPek', C.pekerjaan))}
+    ${fl('poskod', 'Poskod', inp('poskod', 'text', 'maxlength="5" pattern="\\d{5}" inputmode="numeric"'))}
+    ${fl('alamat', 'Alamat', `<textarea id="f_alamat" name="alamat" required maxlength="4000" placeholder="No. rumah, lorong / jalan" style="min-height:70px;text-transform:uppercase">${val('alamat')}</textarea>`, 'full', 1)}
+    ${fl('kampung', 'Kampung / Taman', inp('kampung', 'text', 'list="dlKg" maxlength="200" style="text-transform:uppercase"') + dl('dlKg', C.kampung))}
+    ${fl('mukim', 'Mukim', inp('mukim', 'text', 'list="dlMk" maxlength="200" style="text-transform:uppercase"') + dl('dlMk', C.mukim))}
+    ${fl('daerah', 'Daerah', sel('daerah', M.daerah), '', 1)}
+    ${fl('parlimen', 'Parlimen', inp('parlimen', 'text', 'list="dlPar" maxlength="200"') + dl('dlPar', C.parlimen))}
+    ${fl('dun', 'DUN', sel('dun', M.dun, M.dun.length > 1 ? '— Pilih DUN —' : null))}
+    <div class="form-sec">${ic('idcard', 18)} B. Status KIR & e-Kasih</div>
+    ${fl('status_kir', 'Status KIR', inp('status_kir', 'text', 'list="dlKir" maxlength="200" placeholder="Pilih atau taip"') + dl('dlKir', M.status_kir))}
+    ${fl('status_ekasih', 'Status e-Kasih', sel('status_ekasih', M.status_ekasih, '—'))}
+    ${fl('kategori', 'Kategori e-Kasih', sel('kategori', M.kategori, '—'))}
+    ${fl('no_ekasih', 'No. e-Kasih', inp('no_ekasih', 'text', 'maxlength="60"'))}
+    ${fl('tarikh_semakan_ekasih', 'Tarikh Semakan e-Kasih', inp('tarikh_semakan_ekasih', 'date', `max="${todayIso()}"`))}
+    ${fl('pendapatan', 'Pendapatan Isi Rumah Sebulan (RM)', inp('pendapatan', 'number', 'min="0" step="0.01" data-input="pk"'))}
+    ${fl('pendapatan_ketua', 'Pendapatan Ketua Rumah Sebulan (RM)', inp('pendapatan_ketua', 'number', 'min="0" step="0.01"'))}
+    ${fl('bil_isi_rumah', 'Bilangan Isi Rumah', inp('bil_isi_rumah', 'number', 'min="0" step="1" data-input="pk"') + `<div class="hint" id="pkInfo"></div>`)}
+    ${fl('kumpulan_sasar', 'Kumpulan Sasar', checks('kumpulan_sasar', M.kumpulan_sasar) + `<div class="hint">Warga Emas (${M.umur_warga_emas}+), Ibu Tunggal dan OKU ditanda secara automatik mengikut No. KP dan Status KIR.</div>`, 'full')}
+    ${fl('bantuan_lain', 'Bantuan Lain Yang Diterima', checks('bantuan_lain', M.bantuan_lain) + `<input name="bantuan_lain" placeholder="Lain-lain (jika ada)" maxlength="100" style="margin-top:8px">`, 'full')}
+    ${fl('bantuan_jkm', 'Jumlah Bantuan JKM (RM Sebulan)', inp('bantuan_jkm', 'number', 'min="0" step="0.01"'))}
+    ${fl('bantuan_baitulmal', 'Jumlah Bantuan Baitulmal (RM Sebulan)', inp('bantuan_baitulmal', 'number', 'min="0" step="0.01"'))}
+    <div class="form-sec">${ic('users', 18)} C. Maklumat Pasangan <small class="muted" style="font-weight:400">(biarkan kosong jika tiada)</small></div>
+    ${fl('nama_pasangan', 'Nama Pasangan', inp('nama_pasangan', 'text', 'maxlength="200" style="text-transform:uppercase"'), 'full')}
+    ${fl('no_kp_pasangan', 'No. KP Pasangan', inp('no_kp_pasangan', 'text', 'maxlength="14" inputmode="numeric"'))}
+    ${fl('no_telefon_pasangan', 'No. Telefon Pasangan', inp('no_telefon_pasangan', 'tel', 'maxlength="20"'))}
+    <div class="form-sec">${ic('file', 18)} D. Maklumat Permohonan & Ulasan</div>
+    ${fl('tarikh_permohonan', 'Tarikh Permohonan', inp('tarikh_permohonan', 'date', `required max="${todayIso()}"`), '', 1)}
+    ${fl('tarikh_lawatan', 'Tarikh Lawatan Tapak', inp('tarikh_lawatan', 'date', `max="${todayIso()}"`))}
+    ${fl('ulasan', 'Ulasan Pegawai', `<textarea id="f_ulasan" name="ulasan" maxlength="4000" placeholder="Contoh: Pemohon ingin memohon baik pulih bagi dinding rumah yang telah reput dimamah anai-anai...">${val('ulasan')}</textarea>`, 'full')}
+    ${p ? '' : `<div class="form-sec">${ic('camera', 18)} E. Gambar Rumah</div>${fl('gambar', 'Gambar keadaan rumah (maks. 12)', `<input type="file" name="gambar" accept="image/*" multiple>`, 'full')}`}
+   </div>
+   <div class="form-actions"><a class="btn" href="${p ? '#/permohonan/' + p.id : '#/senarai'}">Batal</a><button class="btn primary" type="submit">${ic('save', 18)} ${p ? 'Simpan Perubahan' : 'Daftar Permohonan'}</button></div>
+  </form>`;
+}
+
+/* =================== BUTIRAN PERMOHONAN =================== */
+let cur = null;
+async function pgPermohonan(id, b, post) {
+  const p = cur = await call('apiGet', +id);
+  const lulus = S.meta.status_lulus.includes(p.status);
+  const gal = UI.gal === 'Semua' ? p.gambar : p.gambar.filter(g => g.peringkat === UI.gal);
+  const kv = (l, v, full) => `<div ${full ? 'style="grid-column:1/-1"' : ''}><small>${l}</small><b>${v === '' || v == null ? '-' : v}</b></div>`;
+  const n2 = v => v == null || v === '' ? '-' : RM(v);
+  const steps = ['Dalam Semakan', 'Disyorkan', 'Dibawa ke Mesyuarat FGD', 'Diluluskan', 'Dalam Pelaksanaan', 'Siap'];
+  const si = steps.indexOf(p.status), tolak = S.meta.status_tolak.includes(p.status);
+  return `<div class="page-head"><div><a href="#/senarai" class="muted" style="font-size:13px">← Kembali ke senarai</a><h2 style="margin-top:6px">${esc(p.nama)}</h2><p>${esc(p.rujukan)} · ${esc(p.jenis_bantuan)} · ${tag(p.status)}</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+    ${p.boleh.status ? `<button class="btn primary" data-act="mdStatus">${ic('flag', 18)} Tukar Status</button>` : ''}
+    ${lulus && p.boleh.pantau ? `<button class="btn" data-act="mdUpdate">${ic('hammer', 18)} Kemajuan Kerja</button>` : ''}
+    ${p.boleh.pantau ? `<button class="btn" data-act="mdVisit" data-id="${p.id}">${ic('pin', 18)} Lawatan Tapak</button>` : ''}
+    ${p.boleh.edit ? `<a class="btn" href="#/daftar/${p.id}">${ic('edit', 18)} Edit</a>` : ''}
+    <button class="btn" data-act="print" title="Cetak">${ic('print', 18)}</button>
+    ${p.boleh.padam ? `<button class="btn danger" data-act="delApp" title="Padam">${ic('trash', 18)}</button>` : ''}</div></div>
+  ${p.amaran.length ? `<div class="err-box" style="display:flex;gap:10px;align-items:flex-start">${ic('alert', 20)} <span><b>Amaran:</b> ${p.amaran.map(esc).join('<br>')}</span></div>` : ''}
+  <div class="card no-print" style="margin-bottom:18px;padding:14px 18px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px">${steps.map((s, i) => `<span class="tag" style="${tolak ? 'background:#eef0f4;color:#94a3b8' : i < si ? 'background:#e3f5ec;color:#11734b' : i === si ? `background:${STBG[s][0]};color:${STBG[s][1]};outline:2px solid ${STC[s]}` : 'background:#eef0f4;color:#94a3b8'}">${i < si && !tolak ? '✓ ' : ''}${esc(s)}</span>${i < steps.length - 1 ? '<span class="muted">›</span>' : ''}`).join('')}${tolak ? `<span style="margin-left:8px">${tag(p.status)}</span>` : ''}</div></div>
+  <div class="grid det-grid">
+   <div class="grid" style="align-content:start">
+    <div class="card"><h3>${ic('user', 22, 1.8)} A. Maklumat Pemohon</h3>
+     <div class="kv">
+      ${kv('Nama Pemohon', esc(p.nama), 1)}${kv('No. Kad Pengenalan', esc(p.no_kp))}${kv('Umur / Jantina', (p.umur != null ? p.umur + ' tahun' : '-') + (p.jantina ? ' · ' + esc(p.jantina) : ''))}${kv('No. Telefon', esc(p.no_telefon))}
+      ${kv('Alamat', esc([p.alamat, p.kampung, p.poskod, p.daerah].filter(Boolean).join(', ')), 1)}
+      ${kv('Mukim', esc(p.mukim))}${kv('Parlimen', esc(p.parlimen))}${kv('DUN', esc(p.dun))}${kv('Pekerjaan', esc(p.pekerjaan))}
+     </div></div>
+    <div class="card"><h3>${ic('idcard', 22, 1.8)} B. Status KIR & e-Kasih</h3>
+     <div class="kv">
+      ${kv('Status KIR', esc(p.status_kir))}${kv('Status e-Kasih', esc(p.status_ekasih))}${kv('Kategori e-Kasih', esc(p.kategori))}
+      ${kv('No. e-Kasih', esc(p.no_ekasih))}${kv('Tarikh Semakan e-Kasih', fd(p.tarikh_semakan_ekasih))}${kv('Bilangan Isi Rumah', dash(p.bil_isi_rumah))}
+      ${kv('Pendapatan Isi Rumah', n2(p.pendapatan))}${kv('Pendapatan Ketua Rumah', n2(p.pendapatan_ketua))}${kv('Pendapatan Per Kapita', p.perkapita != null ? RM(p.perkapita) : '-')}
+      ${kv('Kumpulan Sasar', esc(p.kumpulan_sasar))}${kv('Bantuan Lain Diterima', esc(p.bantuan_lain))}${kv('Bantuan JKM / Baitulmal (sebulan)', n2(p.bantuan_jkm) + ' / ' + n2(p.bantuan_baitulmal))}
+     </div></div>
+    <div class="card"><h3>${ic('users', 22, 1.8)} C. Maklumat Pasangan</h3>
+     ${p.nama_pasangan || p.no_kp_pasangan ? `<div class="kv">${kv('Nama Pasangan', esc(p.nama_pasangan))}${kv('No. KP Pasangan', esc(p.no_kp_pasangan))}${kv('No. Telefon Pasangan', esc(p.no_telefon_pasangan))}</div>` : '<p class="muted" style="margin:0">Tiada maklumat pasangan.</p>'}</div>
+    <div class="card"><h3>${ic('file', 22, 1.8)} D. Permohonan & Ulasan</h3>
+     <div class="kv">${kv('Tarikh Permohonan', fd(p.tarikh_permohonan))}${kv('Tarikh Lawatan Tapak', fd(p.tarikh_lawatan))}${kv('Didaftar Oleh', esc(p.dihantar_oleh))}</div>
+     ${p.ulasan ? `<p style="margin:16px 0 0;padding:12px;background:#f6f8fc;border-radius:9px;white-space:pre-wrap"><b>Ulasan Pegawai:</b><br>${esc(p.ulasan)}</p>` : ''}</div>
+    <div class="card"><h3>${ic('camera', 22, 1.8)} Galeri Gambar<span class="spacer"></span><small class="muted" style="font-weight:400;font-size:13px">${p.gambar.length} gambar</small></h3>
+     <div class="ph-tabs">${['Semua', ...S.meta.peringkat].map(t => `<button class="chip ${UI.gal === t ? 'on' : ''}" data-act="gal" data-t="${t}">${t} (${t === 'Semua' ? p.gambar.length : p.gambar.filter(g => g.peringkat === t).length})</button>`).join('')}</div>
+     <div class="gallery">${gal.map(g => `<figure data-act="lb" data-gid="${g.id}" data-cap="${esc(g.peringkat)}${g.kapsyen ? ' – ' + esc(g.kapsyen) : ''} · ${fd(g.dicipta)}"><img data-gid="${g.id}" alt=""><figcaption>${esc(g.peringkat)}${g.kapsyen ? ': ' + esc(g.kapsyen) : ''}</figcaption>${p.boleh.pantau ? `<button class="del no-print" data-act="delPhoto" data-id="${g.id}">${ic('x', 14)}</button>` : ''}</figure>`).join('')}
+      ${p.boleh.pantau ? `<div class="upl no-print" data-act="mdPhoto">${ic('upload', 26, 1.6)}<span>Muat naik gambar</span></div>` : ''}</div>
+     ${!gal.length && !p.boleh.pantau ? emptyBox('Tiada gambar', 'camera') : ''}</div>
+    <div class="card"><h3>${ic('clock', 22, 1.8)} Sejarah Permohonan</h3>
+     <div class="timeline">${p.sejarah.length ? [...p.sejarah].reverse().map(u => `<div class="ti"><div class="pct" style="${u.jenis === 'kemajuan' ? '' : 'font-size:11px;line-height:1.1'}">${u.jenis === 'kemajuan' ? u.kemajuan + '%' : ic(u.jenis === 'daftar' ? 'plusSq' : 'flag', 18)}</div><div style="flex:1"><b>${u.jenis === 'kemajuan' ? 'Kemajuan kerja ' + u.kemajuan + '%' : esc(u.status)}</b>${u.catatan ? ` – ${esc(u.catatan)}` : ''}<br><small class="muted">${fd(u.tarikh)} · oleh ${esc(u.oleh || '-')}</small></div></div>`).join('') : emptyBox('Belum ada sejarah', 'clock')}</div></div>
+   </div>
+   <div class="grid" style="align-content:start">
+    <div class="card"><h3>${ic('flag', 22, 1.8)} Status & Kelulusan</h3>
+     <div style="text-align:center;margin-bottom:12px">${tag(p.status)}<div class="muted" style="font-size:12.5px;margin-top:6px">sejak ${fd(p.tarikh_status)}${S.meta.status_proses.includes(p.status) ? ` · ${p.hari_proses} hari sejak permohonan` : ''}</div></div>
+     <div class="dual">
+      <div class="lab"><span>Bil. Mesyuarat FGD</span><b>${esc(p.bil_fgd || '-')}</b></div>
+      <div class="lab"><span>Tarikh Lulus</span><b>${fd(p.tarikh_lulus)}</b></div>
+      <div class="lab"><span>Kontraktor</span><b style="text-align:right">${esc(p.kontraktor || '-')}</b></div>
+     </div>${p.catatan_admin ? `<p style="margin:14px 0 0;padding:10px;background:#fff8eb;border-radius:9px;white-space:pre-wrap;font-size:13px"><b>Catatan Admin:</b><br>${esc(p.catatan_admin)}</p>` : ''}</div>
+    ${lulus ? `<div class="card"><h3>${ic('hammer', 22, 1.8)} Pelaksanaan Kerja</h3>
+     <div style="text-align:center">${donut(p.kemajuan || 0, 150, 17, pColor(p.kemajuan || 0))}</div>
+     <div class="dual" style="margin-top:14px">
+      <div class="lab"><span>Tarikh Mula</span><b>${fd(p.tarikh_mula)}</b></div>
+      <div class="lab"><span>Tarikh Jangka Siap</span><b style="color:${p.lewat ? 'var(--red)' : 'inherit'}">${fd(p.tarikh_jangka_siap)}${p.lewat ? ` (lewat ${p.hari_lewat} hari)` : ''}</b></div>
+      <div class="lab"><span>Tarikh Siap</span><b>${fd(p.tarikh_siap)}</b></div>
+      <div class="lab"><span>Kontraktor</span><b style="text-align:right">${esc(p.kontraktor || '-')}</b></div></div></div>` : ''}
+    <div class="card"><h3>${ic('folder', 22, 1.8)} Dokumen & Folder</h3>
+     ${p.dokumen_dijana ? `<p class="muted" style="margin:0 0 10px;font-size:13px">Dijana ${fdt(p.dokumen_dijana)}${p.dokumen_lapuk ? ' · <b style="color:var(--orange)">maklumat telah berubah, sila jana semula</b>' : ''}</p>` : '<p class="muted" style="margin:0 0 10px;font-size:13px">Dokumen "Maklumat Permohonan PPRS" belum dijana.</p>'}
+     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${p.pautan.pdf ? `<a class="btn sm" href="${esc(p.pautan.pdf)}" target="_blank" rel="noopener">${ic('download', 16)} PDF</a>` : ''}
+      ${p.pautan.word ? `<a class="btn sm" href="${esc(p.pautan.word)}" target="_blank" rel="noopener">${ic('word', 16)} Word</a>` : ''}
+      ${p.pautan.doc ? `<a class="btn sm" href="${esc(p.pautan.doc)}" target="_blank" rel="noopener">${ic('file', 16)} Google Docs</a>` : ''}
+      ${p.pautan.folder ? `<a class="btn sm" href="${esc(p.pautan.folder)}" target="_blank" rel="noopener">${ic('folder', 16)} Folder Drive</a>` : ''}
+     </div>
+     ${p.boleh.pantau ? `<button class="btn primary sm no-print" style="margin-top:12px;width:100%" data-act="janaDoc">${ic('word', 16)} ${p.dokumen_dijana ? 'Jana Semula' : 'Jana'} Dokumen Word & PDF</button>` : ''}</div>
+    <div class="card"><h3>${ic('pin', 22, 1.8)} Lawatan Tapak<span class="spacer"></span>${p.boleh.pantau ? `<button class="btn sm no-print" data-act="mdVisit" data-id="${p.id}">${ic('plusSq', 15)} Tambah</button>` : ''}</h3>
+     ${p.lawatan.length ? p.lawatan.map(v => visitItem({ ...v, gambar: p.gambar.filter(g => g.visit_id === v.id) }, false, p.boleh)).join('') : emptyBox('Belum ada lawatan tapak', 'pin')}</div>
+   </div>
+  </div>`;
+}
+function visitItem(v, showApp, boleh = { pantau: true, edit: S.me.peranan !== 'monitoring_officer' }) {
+  return `<div style="padding:12px 0;border-bottom:1px dashed var(--line)">
+   <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><div>${showApp ? `<a href="#/permohonan/${v.permohonan_id}" style="font-weight:700;color:var(--blue)">${esc(v.nama)}</a><br><small class="muted">${esc(v.rujukan)} · ${esc(v.dun || '-')}${v.kampung ? ' · ' + esc(v.kampung) : ''}</small><br>` : ''}<b>${fd(v.tarikh)}</b> · <span class="muted">${esc(v.pegawai)}</span>${v.kemajuan != null ? ` · <b>${v.kemajuan}%</b>` : ''}</div>
+    <div style="display:flex;gap:6px;align-items:center">${ssTag(v.status_susulan)}${boleh.pantau ? `<button class="icon-btn no-print" title="Kemaskini susulan" data-act="mdFollow" data-id="${v.id}" data-ss="${esc(v.status_susulan)}" data-t="${esc(v.tindakan || '')}">${ic('edit', 16)}</button>` : ''}${boleh.edit ? `<button class="icon-btn no-print" title="Padam" data-act="delVisit" data-id="${v.id}">${ic('trash', 16)}</button>` : ''}</div></div>
+   <div style="margin-top:6px;font-size:13.5px"><b>Laporan Lawatan:</b> ${esc(v.laporan)}</div>
+   ${v.isu ? `<div style="font-size:13.5px;color:#9a3412"><b>Isu:</b> ${esc(v.isu)}</div>` : ''}
+   ${v.tindakan ? `<div style="font-size:13.5px"><b>Tindakan:</b> ${esc(v.tindakan)}</div>` : ''}
+   ${v.gambar && v.gambar.length ? `<div class="gallery" style="margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(80px,1fr))">${v.gambar.map(g => `<figure data-act="lb" data-gid="${g.id}" data-cap="Lawatan ${fd(v.tarikh)}"><img data-gid="${g.id}" alt=""></figure>`).join('')}</div>` : ''}</div>`;
+}
+function mdStatus() {
+  const p = cur, M = S.meta, adm = can.lulus();
+  const boleh = [...new Set([p.status, ...M.status_boleh])].filter(s => M.status.includes(s)).sort((a, b) => M.status.indexOf(a) - M.status.indexOf(b));
+  const locked = !adm && !M.status_boleh.includes(p.status);
+  openModal('Tukar Status Permohonan', `<form data-form="status"><p style="margin:0 0 14px"><b>${esc(p.nama)}</b> · ${esc(p.rujukan)}<br><small class="muted">Status semasa: ${tag(p.status)}</small></p>
+  ${locked ? `<div class="info-box">Permohonan ini telah diputuskan. Hanya Admin boleh menukar statusnya. Anda masih boleh menambah catatan.</div>` : ''}
+  <div class="form-grid">
+   <div class="fld"><label>Status Baharu <span class="req">*</span></label><select name="status" data-change="stF" ${locked ? 'disabled' : ''}>${opt(boleh, p.status)}</select>${locked ? `<input type="hidden" name="status" value="${esc(p.status)}">` : ''}</div>
+   <div class="fld"><label>Tarikh</label><input type="date" name="tarikh" value="${todayIso()}" max="${todayIso()}"></div>
+   <div class="fld"><label>Bil. Mesyuarat FGD</label><input name="bil_fgd" value="${esc(p.bil_fgd || '')}" list="dlFgd" maxlength="60" placeholder="cth: Bil. 1/2027">${dl('dlFgd', M.cadangan.bil_fgd)}</div>
+   <div class="fld"><label>Catatan (direkod dalam sejarah)</label><input name="catatan" maxlength="500" placeholder="cth: Disyorkan selepas lawatan tapak"></div>
+   ${adm ? `<div class="form-sec" id="lulusSec">${ic('check', 18)} Kelulusan & Pelaksanaan (Admin)</div>
+   <div class="fld full"><label>Tarikh Lulus</label><input type="date" name="tarikh_lulus" value="${esc(p.tarikh_lulus || '')}"></div>
+   <div class="fld full"><label>Kontraktor</label><input name="kontraktor" value="${esc(p.kontraktor || '')}" list="dlKon" maxlength="200">${dl('dlKon', M.cadangan.kontraktor)}</div>
+   <div class="fld"><label>Tarikh Mula Kerja</label><input type="date" name="tarikh_mula" value="${esc(p.tarikh_mula || '')}"></div>
+   <div class="fld"><label>Tarikh Jangka Siap</label><input type="date" name="tarikh_jangka_siap" value="${esc(p.tarikh_jangka_siap || '')}"></div>
+   <div class="fld"><label>Tarikh Siap</label><input type="date" name="tarikh_siap" value="${esc(p.tarikh_siap || '')}"></div>
+   <div class="fld full"><label>Catatan Admin</label><textarea name="catatan_admin" maxlength="4000">${esc(p.catatan_admin || '')}</textarea></div>` : `<div class="fld full"><div class="hint">Keputusan kelulusan dan kontraktor diisi oleh Admin PPRS.</div></div>`}
+  </div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('save', 18)} Simpan</button></div></form>`, adm);
+}
+function mdUpdate() {
+  const p = cur;
+  openModal('Kemaskini Kemajuan Kerja', `<form data-form="progress"><p style="margin:0 0 14px"><b>${esc(p.nama)}</b> · ${esc(p.rujukan)}<br><small class="muted">Kemajuan semasa: ${p.kemajuan || 0}%${p.kontraktor ? ' · Kontraktor: ' + esc(p.kontraktor) : ''}</small></p>
+  <div class="form-grid">
+   <div class="fld full"><label>Kemajuan Kerja (%): <b id="kv">${p.kemajuan || 0}</b>%</label><input class="range" type="range" data-input="rng" min="0" max="100" value="${p.kemajuan || 0}"><input type="number" name="kemajuan" data-input="kn" min="0" max="100" value="${p.kemajuan || 0}" required style="margin-top:8px"><div class="hint">0 → 1% menukar status kepada "Dalam Pelaksanaan"; 100% menukar status kepada "Siap".</div></div>
+   <div class="fld"><label>Tarikh Kemaskini</label><input type="date" name="tarikh" value="${todayIso()}" max="${todayIso()}" required></div>
+   <div class="fld full"><label>Catatan / Status Kerja</label><textarea name="catatan" placeholder="cth: Kerja tiang & lantai siap, kerja bumbung bermula"></textarea></div>
+   <div class="fld"><label>Gambar Kemajuan (pilihan)</label><input type="file" name="gambar" accept="image/*" multiple></div>
+   <div class="fld"><label>Peringkat Gambar</label><select name="peringkat">${opt(S.meta.peringkat, (p.kemajuan || 0) >= 100 ? 'Selepas' : 'Semasa')}</select></div>
+  </div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('save', 18)} Simpan</button></div></form>`);
+}
+async function mdVisit(pid) {
+  let P = pid ? null : await call('apiList', {});
+  if (P) P = P.sort((a, b) => a.nama.localeCompare(b.nama));
+  const cp = pid && cur && String(cur.id) === String(pid) ? cur : null;
+  openModal('Laporan Lawatan Tapak', `<form data-form="visit"><div class="form-grid">
+   <div class="fld full"><label>Permohonan <span class="req">*</span></label><select name="permohonan_id" required>${cp ? `<option value="${cp.id}">${esc(cp.nama)} (${esc(cp.rujukan)})</option>` : '<option value="">— Pilih Permohonan —</option>' + P.map(p => `<option value="${p.id}">${esc(p.nama)} – ${esc(p.kampung || p.dun || '')} (${esc(p.rujukan)})</option>`).join('')}</select></div>
+   <div class="fld"><label>Tarikh Lawatan <span class="req">*</span></label><input type="date" name="tarikh" value="${todayIso()}" max="${todayIso()}" required></div>
+   <div class="fld"><label>Pegawai <span class="req">*</span></label><input name="pegawai" value="${esc(S.me.nama)}" required maxlength="120"></div>
+   <div class="fld"><label>Kemajuan Kerja Diperhatikan (%)</label><input type="number" name="kemajuan" min="0" max="100" value="${cp && S.meta.status_lulus.includes(cp.status) ? (cp.kemajuan || 0) : ''}" placeholder="Hanya bagi permohonan diluluskan"></div>
+   <div class="fld"><label>Status Susulan</label><select name="status_susulan">${opt(S.meta.status_susulan, 'Belum Diambil')}</select></div>
+   <div class="fld full"><label>Laporan Lawatan <span class="req">*</span></label><textarea name="laporan" required placeholder="Keadaan rumah, struktur, keperluan pembaikan / kualiti kerja..."></textarea></div>
+   <div class="fld full"><label>Isu</label><textarea name="isu" placeholder="Isu yang dikenal pasti (kosongkan jika tiada)"></textarea></div>
+   <div class="fld full"><label>Cadangan Tindakan</label><textarea name="tindakan" placeholder="Tindakan yang perlu diambil..."></textarea></div>
+   <div class="fld full"><label>Gambar Lawatan</label><input type="file" name="gambar" accept="image/*" multiple></div>
+   <div class="fld full"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" name="sync" value="1" style="width:auto" checked> Kemaskini kemajuan kerja mengikut pemerhatian lawatan (bagi permohonan diluluskan)</label></div>
+  </div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('save', 18)} Simpan Laporan</button></div></form>`, true);
+}
+
+/* =================== PEMANTAUAN =================== */
+async function pgPemantauan(sub, b, post) {
+  sub = sub || 'dun';
+  const tabs = `<div class="tabs no-print">${[['dun', 'Mengikut DUN'], ['proses', 'Aliran Proses'], ['pelaksanaan', 'Pelaksanaan Kerja'], ['amaran', 'Amaran']].map(([k, l]) => `<a class="${sub === k ? 'on' : ''}" href="#/pemantauan/${k}">${l}</a>`).join('')}</div>`;
+  const head = (t, p, ex = '') => `<div class="page-head"><div><h2>${t}</h2><p>${p}</p></div>${ex}</div>`;
+  const big = (l, v, c = '') => `<div class="card"><small class="muted">${l}</small><div style="font-size:26px;font-weight:800;${c ? 'color:' + c : ''}">${v}</div></div>`;
+  if (sub === 'dun') {
+    const d = await call('apiDashboard', fo(['dun', 'tahun', 'jenis', 'kategori']));
+    post.push(() => mkChart('cDun', { type: 'bar', data: { labels: d.byDun.map(x => x.dun), datasets: [['Dalam Proses', 'proses', '#f59e0b'], ['Diluluskan', 'diluluskan', '#16a34a'], ['Dalam Pelaksanaan', 'pelaksanaan', '#0891b2'], ['Siap', 'siap', '#0f5c4d'], ['Ditolak', 'tolak', '#dc2626']].map(([l, k, c]) => ({ label: l, data: d.byDun.map(x => x[k]), backgroundColor: c, borderRadius: 4 })) }, options: { maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'bottom' } } } }));
+    return head('Pemantauan Permohonan', 'Statistik permohonan dan kelulusan mengikut DUN') + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
+      `<div class="state-sec"><div class="state-head"><h3>${ic('map', 20)} DAERAH KUALA PILAH</h3><div class="mini"><span><b>${d.kpi.jumlah}</b>Permohonan</span><span><b style="color:#fdba74">${d.kpi.proses}</b>Proses</span><span><b style="color:#86efac">${d.kpi.lulus}</b>Lulus</span><span><b style="color:#7dd3fc">${d.kpi.siap}</b>Siap</span></div></div>
+      <div class="state-body"><div class="chart-box sm" style="margin-bottom:16px"><canvas id="cDun"></canvas></div><div class="dcards">${d.byDun.map(x => `<div class="dcard" data-act="toDun" data-d="${esc(x.dun)}"><h4>${esc(x.dun)}<span class="muted" style="font-weight:600">${x.jumlah} permohonan</span></h4>
+       <div class="sts"><span style="background:#fff1d6;color:#8a5a00">${x.proses} proses</span><span style="background:#efe8fd;color:#5b33b5">${x.fgd} FGD</span><span style="background:#e3f5ec;color:#11734b">${x.lulus} lulus</span><span style="background:#fdecea;color:#b42318">${x.tolak} ditolak</span></div>
+       <div class="lab"><span>Siap (${x.siap} daripada ${x.lulus} lulus)</span><b>${x.lulus ? Math.round(x.siap / x.lulus * 100) : 0}%</b></div>${pbar(x.lulus ? x.siap / x.lulus * 100 : 0, '#0f5c4d')}
+       <div class="lab"><span>Bina baharu / baik pulih</span><b>${x.bina} / ${x.baiki}</b></div></div>`).join('')}</div></div></div>`;
+  }
+  const P = await call('apiList', fo(['dun', 'tahun', 'jenis', 'kategori']));
+  const amb = S.meta.ambang;
+  if (sub === 'proses') {
+    const R = P.filter(p => S.meta.status_proses.includes(p.status)).sort((a, b) => b.hari_proses - a.hari_proses);
+    return head('Aliran Proses Permohonan', `Permohonan yang belum diputuskan, disusun mengikut tempoh menunggu · ambang ${amb} hari`, `<button class="btn no-print" data-act="exp" data-k="fgd" data-fmt="xlsx">${ic('excel', 18)} Senarai FGD (Excel)</button>`) + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
+      `<div class="grid kpis">${S.meta.status_proses.map(s => `<div class="card" style="cursor:pointer;border-top:4px solid ${STC[s]}" data-act="kpi" data-st="${esc(s)}"><small class="muted">${esc(s)}</small><div style="font-size:28px;font-weight:800">${P.filter(p => p.status === s).length}</div></div>`).join('')}${big(`Menunggu > ${amb} hari`, R.filter(p => p.hari_proses > amb).length, 'var(--red)')}</div>
+      <div class="card" style="margin-top:18px"><div class="tbl-wrap" style="max-height:640px"><table class="tbl"><thead><tr><th>Pemohon</th><th>DUN</th><th>Jenis</th><th>e-Kasih</th><th>Tarikh Mohon</th><th class="num">Hari</th><th>Bil. FGD</th><th>Status</th></tr></thead><tbody>
+      ${R.map(p => `<tr class="click" data-act="open" data-id="${p.id}"><td class="nm">${esc(p.nama)} ${amaranHtml(p)}<br><small class="muted">${esc(p.rujukan)}</small></td><td>${esc(p.dun || '-')}</td><td>${esc(p.jenis_bantuan)}</td><td>${esc(p.kategori || '-')}</td><td>${fd(p.tarikh_permohonan)}</td><td class="num"><b style="color:${p.hari_proses > amb ? 'var(--red)' : 'inherit'}">${p.hari_proses}</b></td><td>${esc(p.bil_fgd || '-')}</td><td>${tag(p.status)}</td></tr>`).join('') || `<tr><td colspan="8">${emptyBox('Tiada permohonan dalam proses', 'check')}</td></tr>`}</tbody></table></div></div>`;
+  }
+  if (sub === 'pelaksanaan') {
+    const R = P.filter(p => S.meta.status_lulus.includes(p.status)).sort((a, b) => (b.lewat - a.lewat) || ((a.kemajuan || 0) - (b.kemajuan || 0)));
+    const upcoming = R.filter(p => p.status === 'Dalam Pelaksanaan' && p.tarikh_jangka_siap).map(p => Math.ceil((Date.parse(p.tarikh_jangka_siap) - Date.now()) / DAY)).filter(x => x >= 0 && x <= 30).length;
+    return head('Pelaksanaan Kerja', `Permohonan diluluskan: kemajuan kerja, jadual dan kontraktor · ${esc(scopeLabel())}`, `<button class="btn no-print" data-act="exp" data-k="pelaksanaan" data-fmt="xlsx">${ic('excel', 18)} Excel</button>`) + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
+      `<div class="grid kpis">${big('Diluluskan (belum mula)', R.filter(p => p.status === 'Diluluskan').length, 'var(--green)')}${big('Dalam Pelaksanaan', R.filter(p => p.status === 'Dalam Pelaksanaan').length, '#0891b2')}${big('Jangka Siap ≤ 30 Hari', upcoming, 'var(--orange)')}${big('Lewat Jadual', R.filter(p => p.lewat).length, 'var(--red)')}</div>
+      <div class="card" style="margin-top:18px"><div class="tbl-wrap" style="max-height:640px"><table class="tbl"><thead><tr><th>Pemohon</th><th>DUN</th><th>Jenis</th><th>Kontraktor</th><th>Jangka Siap</th><th>Kemajuan</th><th>Status</th></tr></thead><tbody>
+      ${R.map(p => `<tr class="click" data-act="open" data-id="${p.id}"><td class="nm">${esc(p.nama)}<br><small class="muted">${esc(p.rujukan)}</small></td><td>${esc(p.dun || '-')}</td><td>${esc(p.jenis_bantuan)}</td><td>${esc(p.kontraktor || '-')}</td><td style="white-space:nowrap">${fd(p.tarikh_jangka_siap)}${p.lewat ? `<br><small style="color:var(--red);font-weight:700">lewat ${p.hari_lewat} hari</small>` : ''}</td><td class="pcell"><b>${p.kemajuan || 0}%</b>${pbar(p.kemajuan || 0)}</td><td>${tag(p.status)}</td></tr>`).join('') || `<tr><td colspan="7">${emptyBox('Tiada permohonan diluluskan')}</td></tr>`}</tbody></table></div></div>`;
+  }
+  // amaran
+  const A2 = P.filter(p => p.amaran.length);
+  return head('Amaran & Semakan Data', `${A2.length} permohonan memerlukan perhatian: No. KP berganda / tidak sah, menunggu melebihi ${amb} hari, pelaksanaan lewat`, `<button class="btn no-print" data-act="exp" data-k="amaran" data-fmt="pdf">${ic('download', 18)} PDF</button>`) + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
+    (A2.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))">${A2.map(p => `<div class="card late-card"><div style="display:flex;justify-content:space-between;gap:10px"><div><b style="font-size:15px">${esc(p.nama)}</b><br><small class="muted">${esc(p.rujukan)} · ${esc(p.no_kp)} · ${esc(p.dun || '-')}</small></div>${tag(p.status)}</div>
+      <div style="font-size:13px;display:flex;flex-direction:column;gap:6px;margin-top:12px">${p.amaran.map(m => `<span style="color:#b42318">${ic('alert', 15)} ${esc(m)}</span>`).join('')}</div>
+      <div style="display:flex;gap:8px;margin-top:14px" class="no-print"><button class="btn primary sm" data-act="open" data-id="${p.id}">Butiran</button></div></div>`).join('')}</div>` : `<div class="card">${emptyBox('Tiada amaran.', 'check')}</div>`);
+}
+
+/* =================== LAWATAN TAPAK =================== */
+async function pgLawatan() {
+  const V = await call('apiVisits', { dun: F.dun, status_susulan: UI.vf });
+  const m30 = V.filter(v => Date.now() - Date.parse(v.tarikh) < 30 * DAY).length;
+  const belum = V.filter(v => v.status_susulan !== 'Selesai' && v.isu).length;
+  return `<div class="page-head"><div><h2>Lawatan Tapak</h2><p>Rekod lawatan ke rumah pemohon, isu dan status susulan · ${esc(scopeLabel())}</p></div>${S.me.peranan ? `<button class="btn primary" data-act="mdVisit">${ic('plusSq', 18)} Laporan Lawatan Baharu</button>` : ''}</div>
+  ${filterBar(['dun'], `<select data-change="vf">${opt(S.meta.status_susulan, UI.vf, 'Semua Status Susulan')}</select>`)}
+  <div class="grid kpis"><div class="card"><small class="muted">Jumlah Lawatan</small><div style="font-size:28px;font-weight:800">${V.length}</div></div><div class="card"><small class="muted">Lawatan 30 Hari Lepas</small><div style="font-size:28px;font-weight:800;color:var(--blue)">${m30}</div></div><div class="card"><small class="muted">Rumah Dilawati</small><div style="font-size:28px;font-weight:800;color:var(--green)">${new Set(V.map(v => v.permohonan_id)).size}</div></div><div class="card"><small class="muted">Isu Belum Selesai</small><div style="font-size:28px;font-weight:800;color:var(--red)">${belum}</div></div></div>
+  <div class="card" style="margin-top:18px"><h3>${ic('pin', 22, 1.8)} Rekod Lawatan Tapak</h3>${V.length ? V.map(v => visitItem(v, true)).join('') : emptyBox('Tiada rekod lawatan', 'pin')}</div>`;
+}
+
+/* =================== LAPORAN =================== */
+const REPS = [['dun', 'Mengikut DUN', 'Ringkasan status setiap DUN', 'map'], ['status', 'Mengikut Status', 'Senarai pemohon bagi setiap status', 'list'], ['fgd', 'Mesyuarat FGD', 'Senarai pemohon untuk dibentang di FGD', 'users'], ['kelulusan', 'Kelulusan', 'Senarai permohonan diluluskan', 'check'],
+  ['pelaksanaan', 'Pelaksanaan Kerja', 'Kemajuan kerja & kontraktor', 'hammer'], ['bulanan', 'Laporan Bulanan', 'Permohonan, status & lawatan sebulan', 'cal'], ['tahunan', 'Laporan Tahunan', 'Prestasi bagi tahun dipilih', 'bars'], ['amaran', 'Amaran & Semakan', 'KP berganda, menunggu lama, lewat', 'alert']];
+async function pgLaporan() {
+  const t = UI.rep, rf = UI.repF, M = S.meta;
+  const q = { dun: rf.dun, jenis: rf.jenis, tahun: ['tahunan', 'bulanan'].includes(t) ? (t === 'tahunan' ? rf.tahunT : '') : rf.tahun, status: ['status', 'fgd'].includes(t) ? rf.status : '', bil_fgd: t === 'fgd' ? rf.bil_fgd : '', bulan: t === 'bulanan' ? rf.bulan : '' };
+  const r = S.lastRep = await call('apiReport', t, q);
+  const yrs = [...new Set([new Date().getFullYear(), ...M.tahun])].sort((a, b) => b - a);
+  const fmt = (h, v) => typeof v === 'number' ? (/RM/.test(h) ? v.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString('en-MY')) : esc(v);
+  return `<div class="page-head no-print"><div><h2>Modul Laporan</h2><p>Jana laporan PPRS dan eksport ke PDF atau Excel</p></div>
+   <div style="display:flex;gap:8px"><button class="btn" data-act="expRep" data-fmt="xlsx">${ic('excel', 18)} Eksport Excel</button><button class="btn primary" data-act="expRep" data-fmt="pdf">${ic('download', 18)} Eksport PDF</button></div></div>
+  <div class="rep-grid no-print">${REPS.map(([k, l, d, i]) => `<div class="rep-card ${t === k ? 'on' : ''}" data-act="rep" data-k="${k}"><span style="color:var(--blue)">${ic(i, 24, 1.8)}</span><div><b>${l}</b><small>${d}</small></div></div>`).join('')}</div>
+  <div class="filterbar no-print"><span class="lbl">${ic('filter', 16)} Parameter</span>
+   ${M.dun.length > 1 ? `<select data-change="rf" name="dun">${opt(M.dun, rf.dun, 'Semua DUN')}</select>` : ''}
+   <select data-change="rf" name="jenis">${opt(M.jenis_bantuan, rf.jenis, 'Semua Jenis Bantuan')}</select>
+   ${!['tahunan', 'bulanan'].includes(t) ? `<select data-change="rf" name="tahun">${opt(M.tahun, rf.tahun, 'Semua Tahun')}</select>` : ''}
+   ${t === 'status' ? `<select data-change="rf" name="status">${opt(M.status, rf.status, 'Semua Status')}</select>` : ''}
+   ${t === 'fgd' ? `<select data-change="rf" name="status">${opt(M.status_proses, rf.status || 'Dibawa ke Mesyuarat FGD')}</select><select data-change="rf" name="bil_fgd">${opt(M.cadangan.bil_fgd, rf.bil_fgd, 'Semua Bil. FGD')}</select>` : ''}
+   ${t === 'bulanan' ? `<input type="month" data-change="rf" name="bulan" value="${esc(rf.bulan)}">` : ''}
+   ${t === 'tahunan' ? `<select data-change="rf" name="tahunT">${opt(yrs, rf.tahunT)}</select>` : ''}
+   <button class="btn sm" data-act="print">${ic('print', 16)} Cetak</button></div>
+  <div class="card">
+   <div style="text-align:center;margin-bottom:16px"><div style="font-weight:700;font-size:13px;color:var(--muted)">${esc(r.pejabat)}</div><div style="font-weight:800;font-size:17px;color:var(--ns-merah)">SISTEM PANGKALAN DATA PPRS</div><div style="font-weight:800;font-size:16px">${esc(r.tajuk.toUpperCase())}</div><div class="muted">${esc(r.skop)} · Dijana ${fdl(new Date(r.dijana))}, ${ft(r.dijana)}</div></div>
+   ${r.ringkasan ? `<div class="sum-tiles">${r.ringkasan.map(([k, v]) => `<div><small>${esc(k)}</small><b>${fmt(k, v)}</b></div>`).join('')}</div>` : ''}
+   ${r.seksyen.map(s => `<h3 style="margin-top:18px">${esc(s.tajuk)}</h3>${s.rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bil.</th>${s.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.rows.map((row, i) => `<tr><td>${i + 1}</td>${row.map((c, j) => `<td class="${typeof c === 'number' ? 'num' : ''}" ${/^(No\. Rujukan|No\. KP|Tarikh)/.test(s.head[j]) ? 'style="white-space:nowrap"' : ''}>${fmt(s.head[j], c)}</td>`).join('')}</tr>`).join('')}${s.total ? `<tr style="font-weight:700;background:#fff6cc"><td></td>${s.total.map((c, j) => `<td class="${typeof c === 'number' ? 'num' : ''}">${fmt(s.head[j], c)}</td>`).join('')}</tr>` : ''}</tbody></table></div>${s.nota ? `<p class="muted" style="font-size:12px;margin:6px 0 0">${esc(s.nota)}</p>` : ''}` : emptyBox('Tiada rekod')}`).join('')}
+   <p class="muted" style="font-size:12px;margin-top:18px">Disediakan oleh: ${esc(S.me.nama)} (${esc(S.me.peranan_label)})</p></div>`;
+}
+
+/* =================== PENGURUSAN PENGGUNA =================== */
+let usersCache = [];
+const ROLE_DESC = { super_admin: 'Akses penuh, pengguna & tetapan', state_admin: 'Semua permohonan & keputusan kelulusan', district_officer: 'Daftar, edit & syor permohonan (ikut DUN)', monitoring_officer: 'Lihat, lawatan tapak & gambar (ikut DUN)' };
+async function pgPengguna() {
+  if (!can.users()) return `<div class="card">${emptyBox('Akses terhad kepada Admin.', 'lock')}</div>`;
+  usersCache = await call('apiUsers');
+  const cnt = r => usersCache.filter(u => u.peranan === r).length;
+  return `<div class="page-head"><div><h2>Pengurusan Pengguna</h2><p>Akaun, peranan dan DUN bagi setiap pengguna sistem</p></div><button class="btn primary" data-act="mdUser">${ic('plusSq', 18)} Tambah Pengguna</button></div>
+  <div class="grid kpis">${Object.keys(ROLE_DESC).map(k => `<div class="card"><span class="role-b r-${k}">${esc(S.meta.peranan[k])}</span><div style="font-size:26px;font-weight:800;margin-top:6px">${cnt(k)}</div><small class="muted">${ROLE_DESC[k]}</small></div>`).join('')}</div>
+  <div class="card" style="margin-top:18px"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nama</th><th>ID Pengguna</th><th>Peranan</th><th>DUN</th><th>Hubungan</th><th>Log Masuk Terakhir</th><th>Status</th><th></th></tr></thead><tbody>
+  ${usersCache.map(u => `<tr><td class="nm">${esc(u.nama)}${u.id === S.me.id ? ' <small class="muted">(anda)</small>' : ''}</td><td>${esc(u.username)}</td><td><span class="role-b r-${u.peranan}">${esc(u.peranan_label)}</span></td><td>${['super_admin', 'state_admin'].includes(u.peranan) || !u.dun ? 'Semua' : esc(u.dun)}</td><td><small>${esc(u.emel || '-')}<br>${esc(u.telefon || '')}</small></td><td>${u.log_masuk_terakhir ? fdt(u.log_masuk_terakhir) : '<span class="muted">Belum pernah</span>'}</td><td>${u.aktif ? '<span class="tag ss-Selesai">Aktif</span>' : '<span class="tag ss-Belum">Tidak Aktif</span>'}${u.tukar_kata_laluan ? '<br><small class="muted">Perlu tukar kata laluan</small>' : ''}</td>
+   <td style="white-space:nowrap"><button class="icon-btn" title="Edit" data-act="mdUser" data-id="${u.id}">${ic('edit', 17)}</button>${u.id !== S.me.id ? `<button class="icon-btn" title="Set semula kata laluan" data-act="mdReset" data-id="${u.id}">${ic('key', 17)}</button><button class="icon-btn" title="Padam" data-act="delUser" data-id="${u.id}">${ic('trash', 17)}</button>` : ''}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function mdUser(id) {
+  const u = id ? usersCache.find(x => x.id === +id) : { username: '', nama: '', emel: '', telefon: '', peranan: 'district_officer', dun: '', aktif: true };
+  const roles = Object.entries(S.meta.peranan).filter(([k]) => S.me.peranan === 'super_admin' || ['district_officer', 'monitoring_officer'].includes(k) || (u.id === S.me.id && k === u.peranan));
+  const cd = String(u.dun || '').split(',').map(x => x.trim()).filter(Boolean);
+  openModal(id ? 'Kemaskini Pengguna' : 'Tambah Pengguna Baharu', `<form data-form="user" data-id="${id || ''}"><div class="form-grid">
+   <div class="fld"><label>Nama Penuh <span class="req">*</span></label><input name="nama" value="${esc(u.nama)}" required maxlength="120"></div>
+   <div class="fld"><label>ID Pengguna <span class="req">*</span></label><input name="username" value="${esc(u.username)}" ${id ? 'disabled' : 'required pattern="[a-z0-9._\\-]{3,40}"'} autocomplete="off"><div class="hint">Huruf kecil, nombor, titik atau sengkang</div></div>
+   <div class="fld"><label>Emel</label><input name="emel" type="email" value="${esc(u.emel || '')}"><div class="hint">Emel @ns.gov.my: log masuk automatik dengan akaun Google</div></div>
+   <div class="fld"><label>No. Telefon</label><input name="telefon" value="${esc(u.telefon || '')}"></div>
+   <div class="fld"><label>Peranan <span class="req">*</span></label><select name="peranan" data-change="uRole">${opt(roles, u.peranan)}</select></div>
+   ${id ? `<div class="fld"><label>Status Akaun</label><select name="aktif">${opt([['1', 'Aktif'], ['0', 'Tidak Aktif']], u.aktif ? '1' : '0')}</select></div>` : `<div class="fld"><label>Kata Laluan Sementara <span class="req">*</span></label><input name="kata_laluan" type="text" required minlength="8" autocomplete="off"><div class="hint">Pengguna wajib menukarnya semasa log masuk pertama</div></div>`}
+   <div class="fld full" id="uDun"><label>DUN yang boleh diakses</label><div style="display:flex;flex-wrap:wrap;gap:8px 18px;padding:6px 0">${S.meta.semua_dun.map(d => `<label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" name="dun" value="${esc(d)}" ${cd.includes(d) ? 'checked' : ''} style="width:auto"> ${esc(d)}</label>`).join('')}</div><div class="hint">Tiada yang ditanda = semua DUN.</div></div>
+  </div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('save', 18)} Simpan</button></div></form>`);
+  userRole();
+}
+function userRole() { const f = $('form[data-form="user"]'); if (!f) return; $('#uDun').style.display = ['district_officer', 'monitoring_officer'].includes(f.peranan.value) ? '' : 'none'; }
+
+/* =================== TETAPAN =================== */
+async function pgTetapan() {
+  return `<div class="page-head"><div><h2>Tetapan</h2><p>Profil, keselamatan akaun dan konfigurasi sistem · versi ${esc(S.meta.versi)}</p></div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+   <form class="card" data-form="profile"><h3>${ic('user', 22, 1.8)} Profil Pengguna</h3>
+    <div class="form-grid"><div class="fld full"><label>Nama</label><input name="nama" value="${esc(S.me.nama)}" required></div><div class="fld"><label>Emel</label><input name="emel" type="email" value="${esc(S.me.emel || '')}"></div><div class="fld"><label>No. Telefon</label><input name="telefon" value="${esc(S.me.telefon || '')}"></div>
+    <div class="fld"><label>ID Pengguna</label><input value="${esc(S.me.username)}" disabled></div><div class="fld"><label>Peranan</label><input value="${esc(S.me.peranan_label)}${S.me.dun ? ' – ' + esc(S.me.dun) : ''}" disabled></div></div>
+    <div class="form-actions"><button class="btn primary">${ic('save', 18)} Simpan Profil</button></div></form>
+   <form class="card" data-form="password"><h3>${ic('lock', 22, 1.8)} Tukar Kata Laluan</h3>
+    <div class="form-grid">${S.me.kaedah === 'google' ? `<div class="fld full"><div class="info-box" style="margin:0">Anda log masuk dengan akaun Google, jadi kata laluan semasa tidak diperlukan. Tetapkan kata laluan di sini untuk log masuk melalui <b>app telefon</b> (ID: <b>${esc(S.me.username)}</b>).</div></div>` : `<div class="fld full"><label>Kata Laluan Semasa</label><input name="lama" type="password" required autocomplete="current-password"></div>`}<div class="fld"><label>Kata Laluan Baharu</label><input name="baharu" type="password" required minlength="8" autocomplete="new-password"></div><div class="fld"><label>Sahkan Kata Laluan</label><input name="sah" type="password" required autocomplete="new-password"></div></div>
+    <p class="muted" style="font-size:12.5px">Sekurang-kurangnya 8 aksara dengan huruf dan nombor. Semua sesi lain akan dilog keluar.</p>
+    <div class="form-actions"><button class="btn primary">${ic('key', 18)} Tukar Kata Laluan</button></div></form>
+   ${can.admin() ? `<form class="card" data-form="settings"><h3>${ic('gear', 22, 1.8)} Konfigurasi Sistem</h3>
+    <div class="fld"><label>Nama Pejabat (tajuk dokumen & laporan)</label><input name="nama_pejabat" maxlength="120" value="${esc(S.meta.nama_pejabat)}" required></div>
+    <div class="fld" style="margin-top:14px"><label>Ambang Amaran Permohonan Menunggu (hari)</label><input type="number" name="ambang" min="1" max="365" value="${S.meta.ambang}"><div class="hint">Permohonan yang masih "Dalam Proses" melebihi tempoh ini (dari tarikh permohonan) dipaparkan sebagai amaran.</div></div>
+    <h4 style="margin:22px 0 4px">Gambar</h4><p class="muted" style="font-size:12.5px;margin:0 0 6px">Gambar dikecilkan dalam telefon/PC sebelum dimuat naik supaya upload laju dan jimat ruang Drive.</p>
+    <div class="form-grid"><div class="fld"><label>Saiz maksimum (piksel, sisi panjang)</label><select name="gambar_saiz">${S.meta.gambar_saiz_pilihan.map(z => `<option value="${z}"${z === S.meta.gambar.saiz ? ' selected' : ''}>${z}${z === 1600 ? ' (disyorkan)' : ''}</option>`).join('')}</select></div>
+    <div class="fld"><label>Kualiti</label><select name="gambar_kualiti">${Object.keys(S.meta.gambar_kualiti_pilihan).map(q => `<option${q === S.meta.gambar.kualiti ? ' selected' : ''}>${q}</option>`).join('')}</select></div></div>
+    <div class="hint">Anggaran saiz satu gambar: Rendah ~150 KB · Sederhana ~300 KB · Tinggi ~600 KB.</div>
+    <h4 style="margin:22px 0 4px">Nama Peranan</h4><p class="muted" style="font-size:12.5px;margin:0 0 6px">Tukar nama yang dipaparkan bagi setiap peranan. Kebenaran tidak berubah. Biarkan kosong untuk guna nama asal.</p>
+    <div class="form-grid">${Object.keys(S.meta.peranan).map(k => `<div class="fld"><label>${esc(S.meta.peranan_asal[k])}</label><input name="nama_peranan_${k}" maxlength="40" value="${esc(S.meta.peranan[k])}"></div>`).join('')}</div>
+    <div class="form-actions"><button class="btn primary">${ic('save', 18)} Simpan</button></div></form>
+   <div class="card"><h3>${ic('file', 22, 1.8)} Pangkalan Data & Fail</h3><p class="muted" style="margin-top:0">Data disimpan dalam Google Sheet milik akaun pentadbir. Gambar dan dokumen setiap pemohon disimpan dalam folder Google Drive masing-masing. Untuk sandaran: buka Google Sheet, kemudian <b>Fail → Buat salinan</b>.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${S.meta.ss_url ? `<a class="btn" href="${esc(S.meta.ss_url)}" target="_blank" rel="noopener">${ic('file', 18)} Buka Google Sheet</a>` : ''}${S.meta.folder_url ? `<a class="btn" href="${esc(S.meta.folder_url)}" target="_blank" rel="noopener">${ic('folder', 18)} Buka Folder Drive</a>` : ''}</div></div>` : ''}
+  </div>`;
+}
+
+/* =================== TINDAKAN (event delegation) =================== */
+const A = {
+  closeModal, closeLightbox: () => $('#lightbox').classList.remove('show'),
+  navToggle: () => document.body.classList.toggle('nav-open'), navClose: () => document.body.classList.remove('nav-open'),
+  logout: async () => { try { await call('apiLogout'); } catch { } setToken(''); S.me = null; stopLive(); renderLogin('', true); },
+  open: d => go('#/permohonan/' + d.id),
+  print: () => window.print(),
+  kpi: d => { F.status = d.st; saveF(); go('#/senarai'); },
+  goAmaran: () => go('#/pemantauan/amaran'),
+  toDun: d => { if (S.meta.dun.includes(d.d)) { F.dun = d.d; saveF(); } go('#/senarai'); },
+  clearF: () => { Object.assign(F, { dun: '', tahun: '', jenis: '', kategori: '', status: '' }); saveF(); render(); },
+  sort: d => { S.sort = S.sort.k === d.k ? { k: d.k, d: -S.sort.d } : { k: d.k, d: 1 }; $('#listArea').innerHTML = listTable(); },
+  pg: d => { S.page = +d.p; $('#listArea').innerHTML = listTable(); },
+  notif: (d, el, e) => {
+    e.stopPropagation(); const dd = $('#notif'); if (dd.classList.contains('show')) return dd.classList.remove('show');
+    dd.innerHTML = `<div class="dd-h"><span>Amaran (${S.notif.length})</span><a href="#/pemantauan/amaran" style="color:var(--blue);font-weight:600;font-size:13px">Lihat semua</a></div>` + (S.notif.length ? S.notif.slice(0, 40).map(x => `<div class="dd-i" data-act="open" data-id="${x.p.id}"><span style="color:var(--red)">${ic('alert', 20)}</span><div><b style="font-size:13.5px">${esc(x.p.nama)}</b> <small class="muted">${esc(x.p.rujukan)}</small><br><small>${esc(x.m)}</small></div></div>`).join('') : emptyBox('Tiada amaran', 'bell'));
+    dd.classList.add('show');
+  },
+  lb: d => { $('#lbImg').src = PHOTO.get(d.gid) || ''; $('#lbCap').textContent = d.cap || ''; $('#lightbox').classList.add('show'); },
+  gal: d => { UI.gal = d.t; render(true); },
+  mdStatus, mdUpdate, mdVisit: d => mdVisit(d.id),
+  mdPhoto: () => openModal('Muat Naik Gambar', `<form data-form="photo"><div class="form-grid"><div class="fld"><label>Peringkat</label><select name="peringkat">${opt(S.meta.peringkat, UI.gal !== 'Semua' ? UI.gal : 'Sebelum')}</select></div><div class="fld"><label>Kapsyen</label><input name="kapsyen" maxlength="200" placeholder="pilihan"></div><div class="fld full"><label>Gambar (maks. 12 fail) <span class="req">*</span></label><input type="file" name="gambar" accept="image/*" multiple required></div></div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('upload', 18)} Muat Naik</button></div></form>`),
+  delPhoto: async (d, el, e) => { e.stopPropagation(); if (!confirm('Padam gambar ini?')) return; try { await call('apiDeletePhoto', +d.id); toast('Gambar dipadam'); render(true); } catch (x) { toast(x.message, true); } },
+  delApp: async () => { const p = cur; if (!confirm(`Padam permohonan "${p.nama}" (${p.rujukan})?\nSemua sejarah, lawatan, gambar dan folder Drive akan turut dipadam.`)) return; try { await call('apiDelete', p.id); toast('Permohonan dipadam'); go('#/senarai'); } catch (x) { toast(x.message, true); } },
+  janaDoc: async (d, el) => { busy(el, true); try { const r = await call('apiJanaDokumen', cur.id); toast(r.amaran || 'Dokumen Word & PDF telah dijana', !!r.amaran); render(true); } catch (x) { toast(x.message, true); busy(el, false); } },
+  delVisit: async d => { if (!confirm('Padam laporan lawatan ini?')) return; try { await call('apiDeleteVisit', +d.id); toast('Laporan lawatan dipadam'); render(true); } catch (x) { toast(x.message, true); } },
+  mdFollow: d => openModal('Kemaskini Status Susulan', `<form data-form="follow" data-id="${d.id}"><div class="fld"><label>Status Susulan</label><select name="status_susulan">${opt(S.meta.status_susulan, d.ss)}</select></div><div class="fld" style="margin-top:14px"><label>Tindakan</label><textarea name="tindakan">${esc(d.t)}</textarea></div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('save', 18)} Simpan</button></div></form>`),
+  rep: d => { UI.rep = d.k; if (d.k === 'fgd') UI.repF.status = 'Dibawa ke Mesyuarat FGD'; else if (d.k === 'status') UI.repF.status = ''; render(); },
+  exp: (d, el) => doExport(d.k, fo(['dun', 'tahun', 'jenis', 'status']), d.fmt, el),
+  expRep: () => { if (S.lastRep) exportByFmt(event); },
+  mdUser: d => mdUser(d.id),
+  mdReset: d => { const u = usersCache.find(x => x.id === +d.id); openModal('Set Semula Kata Laluan', `<form data-form="reset" data-id="${d.id}"><p>Tetapkan kata laluan sementara untuk <b>${esc(u.nama)}</b> (${esc(u.username)}). Pengguna wajib menukarnya semasa log masuk seterusnya.</p><div class="fld"><label>Kata Laluan Sementara</label><input name="kata_laluan" required minlength="8" autocomplete="off"></div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('key', 18)} Set Semula</button></div></form>`); },
+  delUser: async d => { const u = usersCache.find(x => x.id === +d.id); if (!confirm(`Padam akaun ${u.nama} (${u.username})?`)) return; try { await call('apiDeleteUser', +d.id); toast('Pengguna dipadam'); render(true); } catch (x) { toast(x.message, true); } },
+};
+function exportByFmt(e) { const el = e && e.target && e.target.closest('[data-fmt]'); const fmt = el ? el.dataset.fmt : 'pdf'; fmt === 'xlsx' ? exportXlsx(S.lastRep) : exportPdf(S.lastRep); }
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') return closeModal();
+  if (!e.target.closest('#notif') && !e.target.closest('#bellBtn')) { const n = $('#notif'); if (n) n.classList.remove('show'); }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = A[el.dataset.act]; if (!fn) return;
+  if (el.tagName === 'A' || el.tagName === 'BUTTON') e.preventDefault();
+  if (el.dataset.act === 'expRep') { if (S.lastRep) el.dataset.fmt === 'xlsx' ? exportXlsx(S.lastRep) : exportPdf(S.lastRep); return; }
+  fn(el.dataset, el, e);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); A.closeLightbox(); } });
+
+const CH = {
+  f: el => { F[el.name] = el.value; saveF(); S.page = 1; render(); },
+  vf: el => { UI.vf = el.value; render(); },
+  rf: el => { UI.repF[el.name] = el.value; render(); },
+  uRole: () => userRole(),
+  stF: () => { },
+};
+document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el && CH[el.dataset.change]) CH[el.dataset.change](el); });
+let qT;
+const IN = {
+  q: el => { F.q = el.value; saveF(); clearTimeout(qT); qT = setTimeout(() => { S.page = 1; $('#listArea').innerHTML = listTable(); }, 200); },
+  rng: el => { el.form.kemajuan.value = el.value; $('#kv').textContent = el.value; },
+  kn: el => { el.form.querySelector('[data-input="rng"]').value = el.value; $('#kv').textContent = el.value; },
+  kp: el => { const k = kpInfo(el.value), h = $('#kpInfo'); if (!h) return; h.innerHTML = !el.value ? 'Umur dan jantina dikira daripada No. KP' : k ? `Umur <b>${k.umur}</b> tahun · <b>${k.jantina}</b>${k.umur >= S.meta.umur_warga_emas ? ' · Warga Emas' : ''}` : '<span style="color:var(--red)">No. KP tidak sah (12 digit, contoh 650101-05-1234)</span>'; },
+  pk: el => { const f = el.form, p = +f.pendapatan.value, n = +f.bil_isi_rumah.value, h = $('#pkInfo'); if (h) h.textContent = f.pendapatan.value !== '' && n > 0 ? 'Pendapatan per kapita: ' + RM(Math.round(p / n * 100) / 100) : ''; },
+};
+document.addEventListener('input', e => { const el = e.target.closest('[data-input]'); if (el && IN[el.dataset.input]) IN[el.dataset.input](el); });
+
+/* =================== BORANG =================== */
+const FM = {
+  login: async f => {
+    const btn = f.querySelector('button[type=submit]'); busy(btn, true);
+    try { const o = formObj(f); const r = await gs('apiLogin', o.username, o.password); setToken(r.token); S.me = r.user; await boot(); }
+    catch (e) { $('#loginErr').innerHTML = `<div class="err-box">${esc(e.message)}</div>`; busy(btn, false); }
+  },
+  forcePw: async f => {
+    const o = formObj(f); if (o.baharu !== o.sah) { $('#pwErr').innerHTML = '<div class="err-box">Pengesahan kata laluan tidak sepadan.</div>'; return; }
+    try { const r = await call('apiChangePassword', o.lama, o.baharu); setToken(r.token); S.me = r.user; toast('Kata laluan berjaya ditukar'); await boot(); }
+    catch (e) { $('#pwErr').innerHTML = `<div class="err-box">${esc(e.message)}</div>`; }
+  },
+  permohonan: async f => {
+    const id = f.dataset.id, btn = f.querySelector('button[type=submit]'); busy(btn, true);
+    try {
+      const o = formObj(f); delete o.gambar; ['kumpulan_sasar', 'bantuan_lain'].forEach(k => { if (!(k in o)) o[k] = ''; });
+      const r = await call('apiSave', id ? +id : 0, o);
+      if (!id && f.gambar && f.gambar.files.length) { btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span> Memuat naik gambar...'; const imgs = await readImages(f.gambar.files); if (imgs.length) await call('apiUploadPhotos', r.id, 'Sebelum', 'Keadaan rumah semasa permohonan', imgs); }
+      toast(id ? 'Maklumat permohonan disimpan' : `Permohonan didaftarkan: ${r.rujukan}`);
+      if (r.amaran && r.amaran.length) toast('Amaran: ' + r.amaran.join('; '), true);
+      loadMeta(); loadNotif(); go('#/permohonan/' + r.id);
+    } catch (e) { toast(e.message, true); busy(btn, false); }
+  },
+  status: async f => {
+    const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
+    try { await call('apiStatus', cur.id, formObj(f)); toast('Status permohonan dikemaskini'); S.pendingRefresh = false; closeModal(); loadNotif(); loadMeta(); render(true); }
+    catch (e) { toast(e.message, true); busy(btn, false); }
+  },
+  progress: async f => {
+    const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
+    try {
+      const o = formObj(f); await call('apiProgress', cur.id, { kemajuan: o.kemajuan, tarikh: o.tarikh, catatan: o.catatan });
+      if (f.gambar.files.length) { const imgs = await readImages(f.gambar.files); if (imgs.length) await call('apiUploadPhotos', cur.id, o.peringkat, `Kemajuan ${o.kemajuan}%`, imgs); }
+      toast('Kemajuan kerja dikemaskini'); S.pendingRefresh = false; closeModal(); render(true);
+    } catch (e) { toast(e.message, true); busy(btn, false); }
+  },
+  visit: async f => {
+    const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
+    const o = formObj(f); delete o.gambar; o.sync = f.sync.checked;
+    try { const imgs = await readImages(f.gambar.files); await call('apiSaveVisit', o, imgs); toast('Laporan lawatan tapak disimpan'); S.pendingRefresh = false; closeModal(); render(true); }
+    catch (e) { toast(e.message, true); busy(btn, false); }
+  },
+  photo: async f => {
+    const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
+    try { const o = formObj(f); const imgs = await readImages(f.gambar.files); const n = await call('apiUploadPhotos', cur.id, o.peringkat, o.kapsyen, imgs); toast(`${n} gambar dimuat naik`); S.pendingRefresh = false; closeModal(); render(true); }
+    catch (e) { toast(e.message, true); busy(btn, false); }
+  },
+  follow: async f => { try { await call('apiUpdateVisit', +f.dataset.id, formObj(f)); toast('Status susulan dikemaskini'); S.pendingRefresh = false; closeModal(); render(true); } catch (e) { toast(e.message, true); } },
+  user: async f => {
+    const id = f.dataset.id, o = formObj(f); o.dun = [...f.querySelectorAll('input[name=dun]:checked')].map(x => x.value).join(', ');
+    try { await call('apiSaveUser', id ? +id : 0, o); toast(id ? 'Pengguna dikemaskini' : 'Pengguna baharu ditambah'); closeModal(); render(true); } catch (e) { toast(e.message, true); }
+  },
+  reset: async f => { try { await call('apiResetUser', +f.dataset.id, formObj(f).kata_laluan); toast('Kata laluan sementara ditetapkan'); closeModal(); render(true); } catch (e) { toast(e.message, true); } },
+  profile: async f => { try { S.me = await call('apiProfile', formObj(f)); toast('Profil disimpan'); renderShell(); render(); } catch (e) { toast(e.message, true); } },
+  password: async f => {
+    const o = formObj(f); if (o.baharu !== o.sah) return toast('Pengesahan kata laluan tidak sepadan', true);
+    try { const r = await call('apiChangePassword', o.lama || '', o.baharu); setToken(r.token); S.me = Object.assign(S.me, r.user); toast('Kata laluan berjaya ditetapkan'); f.reset(); } catch (e) { toast(e.message, true); }
+  },
+  settings: async f => { try { await call('apiSaveSettings', formObj(f)); await loadMeta(); S.me.peranan_label = S.meta.peranan[S.me.peranan] || S.me.peranan_label; renderNav(); await render(true); toast('Konfigurasi disimpan'); } catch (e) { toast(e.message, true); } },
+};
+document.addEventListener('submit', e => { const f = e.target; if (FM[f.dataset.form]) { e.preventDefault(); FM[f.dataset.form](f); } });
+
+/* =================== MULA =================== */
+async function boot() {
+  if (S.me.tukar_kata_laluan) return renderChangePw();
+  await loadMeta();
+  if (F.dun && !S.meta.dun.includes(F.dun)) F.dun = '';
+  renderShell();
+  if (!location.hash || location.hash === '#') history.replaceState(null, '', '#/dashboard');
+  render(); loadNotif(); startLive();
+}
+(async () => {
+  S.token = getToken();
+  try {
+    if (S.token) { try { S.me = await call('apiMe'); return await boot(); } catch (e) { if (e.message === '403') return; setToken(''); } }
+    const r = await gs('apiAutoLogin');
+    if (r && r.token) { setToken(r.token); S.me = r.user; return await boot(); }
+    renderLogin(r && r.email ? `Akaun Google ${r.email} belum didaftarkan dalam sistem. Log masuk dengan ID pengguna, atau minta Admin mendaftarkan emel anda.` : '', true);
+  } catch (e) { if (e.message !== '401') renderLogin(e.message.includes('setup') ? e.message : ''); }
+})();
+</script>
+
+</body>
+</html>
