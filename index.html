@@ -845,7 +845,7 @@ window.addEventListener('hashchange', () => { document.body.classList.remove('na
 /* selepas simpan: guna rekod yang dipulangkan pelayan, naik ke atas, muat semula sekali sahaja */
 function lepasSimpan(r, msg) {
   if (r && r.p) { S.pre = r.p; S.ver = r.ver; }
-  toast(msg); S.pendingRefresh = false; closeModal(); window.scrollTo({ top: 0, behavior: 'smooth' }); render(true);
+  toast(msg); S.pendingRefresh = false; closeModal(); window.scrollTo(0, 0); render(true);
   setTimeout(loadNotif, 1200);
 }
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
