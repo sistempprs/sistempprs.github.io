@@ -354,17 +354,18 @@ input.auto{background:#f6f3ea!important;font-weight:700}
 .pick.err{outline:2px solid var(--red);outline-offset:4px;border-radius:10px}
 .lamp-i{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f0f2f6}
 .lamp-ic{width:34px;height:34px;flex:none;border-radius:8px;background:#fde8ea;color:#c8102e;display:grid;place-items:center;font-size:11px;font-weight:800}
-.flow{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding-bottom:6px}
-.flow-s{flex:1 0 128px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 11px;cursor:pointer;background:#fff;display:flex;flex-direction:column;gap:3px;transition:box-shadow .15s}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:14px}
+.flow-s{position:relative;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 11px;cursor:pointer;background:#fff;display:flex;flex-direction:column;gap:3px;transition:box-shadow .15s}
 .flow-s:hover{box-shadow:0 6px 18px rgba(0,0,0,.1)}
 .flow-s.on{background:#fafbfd}
 .flow-s b{font-size:13px;line-height:1.25}.flow-s small{color:var(--muted);font-size:11.5px}
 .flow-n{font-size:26px;font-weight:800;color:var(--c);line-height:1}
 .flow-w{margin-top:auto;font-size:10.5px;font-weight:700;color:#555;background:#f1f3f7;border-radius:20px;padding:2px 8px;align-self:flex-start}
-.flow-a{align-self:center;color:#b5bac4;font-size:22px;font-weight:700}
+.flow-a{display:none}
+.flow-s:not(:last-of-type)::after{content:"›";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:#b5bac4;font-size:20px;font-weight:700}
 .flow-x{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .flow-x span{cursor:pointer;display:flex;gap:6px;align-items:center}
-@media (max-width:560px){.flow-a{display:none}.flow-s{flex-basis:118px}}
+@media (max-width:560px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
 </head>
@@ -841,6 +842,12 @@ async function render(silent) {
   } catch (e) { if (e.message !== '401' && e.message !== '403' && seq === renderSeq) v.innerHTML = `<div class="card">${emptyBox('Ralat: ' + esc(e.message), 'alert')}</div>`; }
 }
 window.addEventListener('hashchange', () => { document.body.classList.remove('nav-open'); S.page = 1; render(); window.scrollTo(0, 0); });
+/* selepas simpan: guna rekod yang dipulangkan pelayan, naik ke atas, muat semula sekali sahaja */
+function lepasSimpan(r, msg) {
+  if (r && r.p) { S.pre = r.p; S.ver = r.ver; }
+  toast(msg); S.pendingRefresh = false; closeModal(); window.scrollTo({ top: 0, behavior: 'smooth' }); render(true);
+  setTimeout(loadNotif, 1200);
+}
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
 
 /* =================== BAR PENAPIS =================== */
@@ -1040,7 +1047,7 @@ async function pgDaftar(id) {
 /* =================== BUTIRAN PERMOHONAN =================== */
 let cur = null;
 async function pgPermohonan(id, b, post) {
-  const p = cur = await call('apiGet', +id);
+  const p = cur = S.pre && S.pre.id === +id ? S.pre : await call('apiGet', +id); S.pre = null;
   const lulus = S.meta.status_lulus.includes(p.status);
   const galA = p.gambar.filter(g => !S.meta.lampiran.includes(g.peringkat)), gal = UI.gal === 'Semua' ? galA : galA.filter(g => g.peringkat === UI.gal);
   const kv = (l, v, full) => `<div ${full ? 'style="grid-column:1/-1"' : ''}><small>${l}</small><b>${v === '' || v == null ? '-' : v}</b></div>`;
@@ -1080,7 +1087,7 @@ async function pgPermohonan(id, b, post) {
     <div class="card"><h3>${ic('file', 22, 1.8)} D. Permohonan & Ulasan</h3>
      <div class="kv">${kv('Tarikh Permohonan', fd(p.tarikh_permohonan))}${kv('Tarikh Lawatan Tapak', fd(p.tarikh_lawatan))}${kv('Didaftar Oleh', esc(p.dihantar_oleh))}</div>
      ${p.ulasan ? `<p style="margin:16px 0 0;padding:12px;background:#f6f8fc;border-radius:9px;white-space:pre-wrap"><b>Ulasan Pegawai:</b><br>${esc(p.ulasan)}</p>` : ''}</div>
-    <div class="card"><h3>${ic('camera', 22, 1.8)} Galeri Gambar<span class="spacer"></span><small class="muted" style="font-weight:400;font-size:13px">${p.gambar.length} gambar</small></h3>
+    <div class="card"><h3>${ic('camera', 22, 1.8)} Galeri Gambar<span class="spacer"></span><small class="muted" style="font-weight:400;font-size:13px">${galA.length} gambar</small></h3>
      <div class="ph-tabs">${['Semua', ...S.meta.peringkat].map(t => `<button class="chip ${UI.gal === t ? 'on' : ''}" data-act="gal" data-t="${t}">${t} (${t === 'Semua' ? galA.length : galA.filter(g => g.peringkat === t).length})</button>`).join('')}</div>
      <div class="gallery">${gal.map(g => `<figure data-act="lb" data-gid="${g.id}" data-cap="${esc(g.peringkat)}${g.kapsyen ? ' – ' + esc(g.kapsyen) : ''} · ${fd(g.dicipta)}"><img data-gid="${g.id}" alt=""><figcaption>${esc(g.peringkat)}${g.kapsyen ? ': ' + esc(g.kapsyen) : ''}</figcaption>${p.boleh.padam_gambar || (p.boleh.gambar && g.user_id === S.me.id) ? `<button class="del no-print" data-act="delPhoto" data-id="${g.id}">${ic('x', 14)}</button>` : ''}</figure>`).join('')}
       ${p.boleh.gambar ? `<div class="upl no-print" data-act="mdPhoto">${ic('upload', 26, 1.6)}<span>Muat naik gambar</span></div>` : ''}</div>
@@ -1113,7 +1120,7 @@ async function pgPermohonan(id, b, post) {
 }
 function visitItem(v, showApp, boleh = { lawatan: B_('lawatan'), edit: B_('edit') }) {
   return `<div style="padding:12px 0;border-bottom:1px dashed var(--line)">
-   <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><div>${showApp ? `<a href="#/permohonan/${v.permohonan_id}" style="font-weight:700;color:var(--blue)">${esc(v.nama)}</a><br><small class="muted">${esc(v.rujukan)} · ${esc(v.dun || '-')}${v.kampung ? ' · ' + esc(v.kampung) : ''}</small><br>` : ''}<b>${fd(v.tarikh)}</b> · <span class="muted">${esc(v.pegawai)}</span>${v.kemajuan != null ? ` · <b>${v.kemajuan}%</b>` : ''}</div>
+   <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><div>${showApp ? `<a href="#/permohonan/${v.permohonan_id}" style="font-weight:700;color:var(--blue)">${esc(v.nama)}</a><br><small class="muted">${esc(v.rujukan)} · ${esc(v.dun || '-')}${v.kampung ? ' · ' + esc(v.kampung) : ''}</small><br>` : ''}<b>${fd(v.tarikh)}</b> · <span class="muted">${esc(v.pegawai)}${v.oleh && v.oleh !== v.pegawai ? ' · ' + esc(v.oleh) : ''}</span>${v.kemajuan != null ? ` · <b>${v.kemajuan}%</b>` : ''}</div>
     <div style="display:flex;gap:6px;align-items:center">${ssTag(v.status_susulan)}${boleh.lawatan ? `<button class="icon-btn no-print" title="Kemaskini susulan" data-act="mdFollow" data-id="${v.id}" data-ss="${esc(v.status_susulan)}" data-t="${esc(v.tindakan || '')}">${ic('edit', 16)}</button>` : ''}${boleh.edit ? `<button class="icon-btn no-print" title="Padam" data-act="delVisit" data-id="${v.id}">${ic('trash', 16)}</button>` : ''}</div></div>
    <div style="margin-top:6px;font-size:13.5px"><b>Laporan Lawatan:</b> ${esc(v.laporan)}</div>
    ${v.isu ? `<div style="font-size:13.5px;color:#9a3412"><b>Isu:</b> ${esc(v.isu)}</div>` : ''}
@@ -1429,7 +1436,7 @@ const FM = {
   },
   syor: async f => {
     const o = formObj(f), btn = f.querySelector('button:not([type=button])'); busy(btn, true);
-    try { await call('apiStatus', cur.id, { status: f.dataset.st, tarikh: o.tarikh, catatan: o.catatan }); toast(f.dataset.st === 'Disyorkan' ? 'Syor dihantar kepada Admin' : 'Status dikemas kini'); S.pendingRefresh = false; closeModal(); render(true); }
+    try { lepasSimpan(await call('apiStatus', cur.id, { status: f.dataset.st, tarikh: o.tarikh, catatan: o.catatan }), f.dataset.st === 'Disyorkan' ? 'Syor dihantar kepada Admin' : 'Status dikemas kini'); }
     catch (e) { toast(e.message, true); busy(btn, false); }
   },
   perms: async f => {
@@ -1482,21 +1489,21 @@ const FM = {
   },
   status: async f => {
     const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
-    try { await call('apiStatus', cur.id, formObj(f)); toast('Status permohonan dikemaskini'); S.pendingRefresh = false; closeModal(); loadNotif(); loadMeta(); render(true); }
+    try { lepasSimpan(await call('apiStatus', cur.id, formObj(f)), 'Status permohonan dikemaskini'); }
     catch (e) { toast(e.message, true); busy(btn, false); }
   },
   progress: async f => {
     const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
     try {
-      const o = formObj(f); await call('apiProgress', cur.id, { kemajuan: o.kemajuan, tarikh: o.tarikh, catatan: o.catatan });
+      const o = formObj(f);
       if (pickFiles(f).length) { const imgs = await readImages(pickFiles(f)); if (imgs.length) await call('apiUploadPhotos', cur.id, o.peringkat, `Kemajuan ${o.kemajuan}%`, imgs); }
-      toast('Kemajuan kerja dikemaskini'); S.pendingRefresh = false; closeModal(); render(true);
+      lepasSimpan(await call('apiProgress', cur.id, { kemajuan: o.kemajuan, tarikh: o.tarikh, catatan: o.catatan }), 'Kemajuan kerja dikemaskini');
     } catch (e) { toast(e.message, true); busy(btn, false); }
   },
   visit: async f => {
     const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
     const o = formObj(f); delete o.gambar; o.sync = f.sync.checked;
-    try { const imgs = await readImages(pickFiles(f)); await call('apiSaveVisit', o, imgs); toast('Laporan lawatan tapak disimpan'); S.pendingRefresh = false; closeModal(); render(true); }
+    try { const imgs = await readImages(pickFiles(f)); const r = await call('apiSaveVisit', o, imgs); lepasSimpan(/^#\/permohonan\//.test(location.hash) ? r : null, 'Laporan lawatan tapak disimpan'); }
     catch (e) { toast(e.message, true); busy(btn, false); }
   },
   photo: async f => {
