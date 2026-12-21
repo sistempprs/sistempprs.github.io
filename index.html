@@ -867,11 +867,11 @@ function filterBar(keys = ['dun', 'tahun', 'jenis', 'kategori', 'status'], extra
 /* aliran kerja: siapa buat apa, dan berapa permohonan di setiap peringkat */
 function aliranKerja(c) {
   const R = S.meta.peranan, pp = R.district_officer + ' / ' + R.monitoring_officer;
-  const L = [['Dalam Semakan', 'Siasatan & daftar borang', pp], ['Disyorkan', 'Menunggu keputusan Admin', 'Admin'], ['Dibawa ke Mesyuarat FGD', 'Dibentang dalam FGD', 'Admin'], ['Disyorkan dalam Mesyuarat', 'Syor mesyuarat FGD', 'Admin'], ['Diluluskan', 'Kelulusan', 'Admin'], ['Dalam Pelaksanaan', 'Kerja di tapak', 'Admin / ' + pp], ['Siap', 'Rumah siap', 'Admin']];
+  const L = [['Dalam Semakan', 'Admin daftar borang, kemudian siasatan', 'Admin → ' + pp], ['Disyorkan', 'Menunggu keputusan Admin', 'Admin'], ['Dibawa ke Mesyuarat FGD', 'Dibentang dalam FGD', 'Admin'], ['Disyorkan dalam Mesyuarat', 'Syor mesyuarat FGD', 'Admin'], ['Diluluskan', 'Kelulusan', 'Admin'], ['Dalam Pelaksanaan', 'Kerja di tapak', 'Admin / ' + pp], ['Siap', 'Rumah siap', 'Admin']];
   const tk = (c['Tidak Disyorkan'] || 0), tl = (c['Ditolak'] || 0);
   return `<div class="card flow-card" style="margin-top:18px"><h3>${ic('layers', 22, 1.8)} Aliran Kerja Permohonan<span class="spacer"></span><small class="muted" style="font-weight:500">Klik peringkat untuk lihat senarai</small></h3>
    <div class="flow">${L.map(([st, d, w], i) => `<div class="flow-s${c[st] ? ' on' : ''}" data-act="kpi" data-st="${esc(st)}" style="--c:${STC[st]}"><div class="flow-n">${c[st] || 0}</div><b>${i + 1}. ${esc(st)}</b><small>${esc(d)}</small><span class="flow-w">${esc(w)}</span></div>`).join('<div class="flow-a">›</div>')}</div>
-   <div class="flow-x"><span data-act="kpi" data-st="Tidak Disyorkan">${tag('Tidak Disyorkan')} <b>${tk}</b></span><span data-act="kpi" data-st="Ditolak">${tag('Ditolak')} <b>${tl}</b></span><small class="muted">Penghulu / PT DUN hantar syor (Disyorkan / Tidak Disyorkan) selepas siasatan. Status seterusnya hanya ditukar oleh Admin.</small></div></div>`;
+   <div class="flow-x"><span data-act="kpi" data-st="Tidak Disyorkan">${tag('Tidak Disyorkan')} <b>${tk}</b></span><span data-act="kpi" data-st="Ditolak">${tag('Ditolak')} <b>${tl}</b></span><small class="muted">Admin daftar borang. Penghulu / PT DUN siasat, kemas kini borang & gambar, kemudian hantar syor (Disyorkan / Tidak Disyorkan). Status seterusnya hanya ditukar oleh Admin.</small></div></div>`;
 }
 async function pgDash(a, b, post) {
   const d = await call('apiDashboard', fo(['dun', 'tahun', 'jenis', 'kategori', 'status']));
@@ -983,7 +983,7 @@ function ahliKira(f) {
   const h = $('#pkInfo'); if (h) h.textContent = pkTeks(jum, n);
 }
 async function pgDaftar(id) {
-  if (!can.create()) return `<div class="card">${emptyBox('Peranan anda tidak dibenarkan mendaftar permohonan.', 'lock')}</div>`;
+  if (!id && !can.create()) return `<div class="card">${emptyBox('Peranan anda tidak dibenarkan mendaftar permohonan.', 'lock')}</div>`;
   const p = id ? await call('apiGet', +id) : null;
   if (p && !p.boleh.edit) return `<div class="card">${emptyBox('Anda tiada kebenaran mengubah permohonan ini.', 'lock')}</div>`;
   const M = S.meta, C = M.cadangan;
@@ -1009,7 +1009,7 @@ async function pgDaftar(id) {
     ${fl('mukim', 'Mukim', inp('mukim', 'text', 'list="dlMk" maxlength="200" style="text-transform:uppercase"') + dl('dlMk', C.mukim))}
     ${fl('daerah', 'Daerah', sel('daerah', M.daerah), '', 1)}
     ${fl('parlimen', 'Parlimen', inp('parlimen', 'text', 'list="dlPar" maxlength="200"') + dl('dlPar', C.parlimen))}
-    ${fl('dun', 'DUN', sel('dun', M.dun, M.dun.length > 1 ? '— Pilih DUN —' : null))}
+    ${fl('dun', 'DUN', sel('dun', M.dun, M.dun.length > 1 ? '— Pilih DUN —' : null), '', 1)}
     <div class="form-sec">${ic('idcard', 18)} B. Status KIR & e-Kasih</div>
     ${fl('status_kir', 'Status KIR', inp('status_kir', 'text', 'list="dlKir" maxlength="200" placeholder="Pilih atau taip"') + dl('dlKir', M.status_kir))}
     ${fl('status_ekasih', 'Status e-Kasih', sel('status_ekasih', M.status_ekasih, '—'))}
@@ -1035,7 +1035,7 @@ async function pgDaftar(id) {
     ${fl('tarikh_permohonan', 'Tarikh Permohonan', inp('tarikh_permohonan', 'date', `required max="${todayIso()}"`), '', 1)}
     ${fl('tarikh_lawatan', 'Tarikh Lawatan Tapak', inp('tarikh_lawatan', 'date', `max="${todayIso()}"`))}
     ${fl('ulasan', 'Ulasan Pegawai', `<textarea id="f_ulasan" name="ulasan" maxlength="4000" placeholder="Contoh: Pemohon ingin memohon baik pulih bagi dinding rumah yang telah reput dimamah anai-anai...">${val('ulasan')}</textarea>`, 'full')}
-    <div class="form-sec">${ic('camera', 18)} E. Gambar Rumah${p ? ' (tambah gambar baharu jika ada perubahan)' : ''}</div>${picker(p ? 'Tambah gambar keadaan rumah' : 'Gambar keadaan rumah (wajib sekurang-kurangnya 1)', !p)}
+    <div class="form-sec">${ic('camera', 18)} E. Gambar Rumah${p ? ' (gambar hasil siasatan / tambahan)' : ''}</div>${picker(p ? 'Tambah gambar keadaan rumah (hasil siasatan)' : 'Gambar keadaan rumah (jika ada – boleh ditambah oleh Penghulu / PT DUN semasa siasatan)')}
     <div class="form-sec">${ic('file', 18)} F. Dokumen Tanah</div>
     ${picker('Geran Tanah', 0, { name: 'geran', pdf: 1 })}
     ${picker('Surat Kebenaran Guna Tanah', 0, { name: 'surat', pdf: 1 })}
@@ -1063,6 +1063,7 @@ async function pgPermohonan(id, b, post) {
     <button class="btn" data-act="print" title="Cetak">${ic('print', 18)}</button>
     ${p.boleh.padam ? `<button class="btn danger" data-act="delApp" title="Padam">${ic('trash', 18)}</button>` : ''}</div>
    ${p.boleh.dokumen ? expBtns('data-act="expApp"') : ''}</div>
+  ${!p.boleh.lulus && p.boleh.status && p.status === 'Dalam Semakan' ? `<div class="info-box no-print" style="margin-bottom:16px"><b>Siasatan:</b> 1) Lawat rumah pemohon. 2) Tekan <b>Edit</b> untuk kemas kini maklumat dan tambah gambar keadaan rumah${p.gambar.some(g => g.peringkat === 'Sebelum') ? ' ✓' : ' (belum ada gambar)'}. 3) Tekan <b>Syorkan ke Admin (FGD)</b> atau <b>Tidak Disyorkan</b>.</div>` : ''}
   ${p.amaran.length ? `<div class="err-box" style="display:flex;gap:10px;align-items:flex-start">${ic('alert', 20)} <span><b>Amaran:</b> ${p.amaran.map(esc).join('<br>')}</span></div>` : ''}
   <div class="card no-print" style="margin-bottom:18px;padding:14px 18px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px">${steps.map((s, i) => `<span class="tag" style="${tolak ? 'background:#eef0f4;color:#94a3b8' : i < si ? 'background:#e3f5ec;color:#11734b' : i === si ? `background:${STBG[s][0]};color:${STBG[s][1]};outline:2px solid ${STC[s]}` : 'background:#eef0f4;color:#94a3b8'}">${i < si && !tolak ? '✓ ' : ''}${esc(s)}</span>${i < steps.length - 1 ? '<span class="muted">›</span>' : ''}`).join('')}${tolak ? `<span style="margin-left:8px">${tag(p.status)}</span>` : ''}</div></div>
   <div class="grid det-grid">
@@ -1339,6 +1340,7 @@ async function pgTetapan() {
 
 /* =================== TINDAKAN (event delegation) =================== */
 const A = {
+  keEdit: () => { closeModal(); go('#/daftar/' + cur.id); },
   closeModal, closeLightbox: () => $('#lightbox').classList.remove('show'),
   navToggle: () => document.body.classList.toggle('nav-open'), navClose: () => document.body.classList.remove('nav-open'),
   logout: async () => { try { await call('apiLogout'); } catch { } setToken(''); S.me = null; stopLive(); history.replaceState(null, '', location.pathname + location.search + '#/'); renderLogin('', true); },
@@ -1364,6 +1366,9 @@ const A = {
     <div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('upload', 18)} Muat Naik</button></div></form>`),
   lampBuka: async (d, el) => { busy(el, true); try { const src = await call('apiPhoto', +d.gid); const a = document.createElement('a'); const b = await (await fetch(src)).blob(); a.href = URL.createObjectURL(b); a.download = d.nm.replace(/[^\w\-. ]+/g, '') || 'dokumen'; if (!/\.(pdf|jpe?g|png)$/i.test(a.download)) a.download += b.type === 'application/pdf' ? '.pdf' : '.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } catch (x) { toast(x.message, true); } busy(el, false); },
   mdSyor: d => { const p = cur, ya = d.st === 'Disyorkan';
+    if (!p.gambar.some(g => g.peringkat === 'Sebelum')) return openModal('Gambar siasatan diperlukan', `<div class="info-box">Sila muat naik sekurang-kurangnya <b>1 gambar keadaan rumah</b> hasil siasatan sebelum menghantar syor kepada Admin.</div>
+     <p style="margin:0 0 14px">Tekan <b>Edit</b>, tambah gambar di bahagian <b>E. Gambar Rumah</b> (Ambil Gambar / Dari Fail) serta maklumat tambahan, kemudian simpan.</p>
+     <div class="form-actions"><button type="button" class="btn" data-act="closeModal">Tutup</button><button type="button" class="btn primary" data-act="keEdit">${ic('edit', 18)} Edit & Tambah Gambar</button></div>`);
     openModal(ya ? 'Syorkan ke Admin untuk Mesyuarat FGD' : 'Tidak Disyorkan', `<form data-form="syor" data-st="${esc(d.st)}"><p style="margin:0 0 12px"><b>${esc(p.nama)}</b> · ${esc(p.rujukan)}<br><small class="muted">Status semasa: ${tag(p.status)}</small></p>
      <div class="info-box">${ya ? 'Siasatan selesai. Permohonan akan dihantar kepada Admin untuk dibawa ke Mesyuarat FGD. Selepas ini hanya Admin boleh menukar status.' : 'Permohonan ditanda <b>Tidak Disyorkan</b> dan dimaklumkan kepada Admin untuk keputusan.'}</div>
      <div class="form-grid"><div class="fld"><label>Tarikh</label><input type="date" name="tarikh" value="${todayIso()}" max="${todayIso()}"></div>
@@ -1479,7 +1484,6 @@ const FM = {
     const id = f.dataset.id, btn = f.querySelector('button[type=submit]'); busy(btn, true);
     try {
       ahliKira(f); const o = formObj(f); delete o.gambar; ['kumpulan_sasar', 'bantuan_lain'].forEach(k => { if (!(k in o)) o[k] = ''; });
-      if (!id && !pickFiles(f, 'gambar').length) { const pk = f.querySelector('[data-pick="gambar"]'); pk.scrollIntoView({ block: 'center' }); pk.classList.add('err'); throw new Error('Sila sertakan sekurang-kurangnya 1 gambar keadaan rumah.'); }
       const r = await call('apiSave', id ? +id : 0, o);
       await muatNaikBorang(r.id, f, btn, !id);
       toast(id ? 'Maklumat permohonan disimpan' : `Permohonan didaftarkan: ${r.rujukan}`);
