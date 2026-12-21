@@ -176,7 +176,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .toast{background:#0f1f3d;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;animation:pop .2s}
 .toast.err{background:#b91c1c}
 /* dropdown */
-.dd{position:absolute;top:78px;right:24px;background:#fff;color:var(--text);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.25);width:380px;max-height:470px;overflow:auto;z-index:60;display:none}
+.dd{position:fixed;top:92px;right:24px;background:#fff;color:var(--text);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.25);width:380px;max-height:470px;overflow:auto;z-index:60;display:none}
 .dd.show{display:block}
 .dd-h{padding:14px 16px;font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
 .dd-i{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f2f6;cursor:pointer}
@@ -339,6 +339,32 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .pick-th img{width:100%;height:100%;object-fit:cover;display:block}
 .pick-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(17,17,17,.75);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .pick-n{display:block;margin-top:8px}
+.exp-btns{display:flex;gap:6px;flex-wrap:wrap}
+.exp-btns .btn{padding:8px 12px}
+.page-head{flex-wrap:wrap}
+.ahli-row{display:grid;grid-template-columns:1.6fr 1fr .6fr 1fr 1.5fr .9fr auto;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fffdf5;margin-bottom:6px}
+.ahli-row input,.ahli-row select{padding:8px 9px;font-size:13px}
+@media (max-width:760px){.ahli-row{grid-template-columns:1fr 1fr}.ahli-row input[data-k=nama],.ahli-row input[data-k=keterangan]{grid-column:1/-1}.ahli-row .icon-btn{justify-self:end}}
+input.auto{background:#f6f3ea!important;font-weight:700}
+.perm-tbl td.c,.perm-tbl th.c{text-align:center;width:120px}
+.perm-tbl input{width:18px;height:18px}
+.tbl td.num{white-space:nowrap}
+.pick-pdf{width:100%;height:100%;display:grid;place-items:center;background:#fde8ea;color:#c8102e;font-weight:800;font-size:15px;border-radius:8px}
+.pick-th .pick-nm{position:absolute;left:3px;right:3px;bottom:2px;font-size:9.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#7a0a19}
+.pick.err{outline:2px solid var(--red);outline-offset:4px;border-radius:10px}
+.lamp-i{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f0f2f6}
+.lamp-ic{width:34px;height:34px;flex:none;border-radius:8px;background:#fde8ea;color:#c8102e;display:grid;place-items:center;font-size:11px;font-weight:800}
+.flow{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding-bottom:6px}
+.flow-s{flex:1 0 128px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 11px;cursor:pointer;background:#fff;display:flex;flex-direction:column;gap:3px;transition:box-shadow .15s}
+.flow-s:hover{box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.flow-s.on{background:#fafbfd}
+.flow-s b{font-size:13px;line-height:1.25}.flow-s small{color:var(--muted);font-size:11.5px}
+.flow-n{font-size:26px;font-weight:800;color:var(--c);line-height:1}
+.flow-w{margin-top:auto;font-size:10.5px;font-weight:700;color:#555;background:#f1f3f7;border-radius:20px;padding:2px 8px;align-self:flex-start}
+.flow-a{align-self:center;color:#b5bac4;font-size:22px;font-weight:700}
+.flow-x{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.flow-x span{cursor:pointer;display:flex;gap:6px;align-items:center}
+@media (max-width:560px){.flow-a{display:none}.flow-s{flex-basis:118px}}
 </style>
 
 </head>
@@ -424,7 +450,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
 const BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 const DAY = 864e5;
-const rm = n => Number(n || 0).toLocaleString('en-MY', { maximumFractionDigits: 0 });
+const rm = n => { n = Number(n || 0); return n.toLocaleString('en-MY', Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 const RM = n => 'RM ' + rm(n);
 const RMs = n => { n = +n || 0; return n >= 1e6 ? 'RM ' + (n / 1e6).toFixed(2) + ' juta' : n >= 1e4 ? 'RM ' + (n / 1e3).toFixed(0) + ' ribu' : 'RM ' + rm(n); };
 const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -437,8 +463,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const dash = v => v === null || v === undefined || v === '' ? '-' : v;
 const pColor = v => v >= 100 ? '#16a34a' : v >= 60 ? '#2563eb' : v >= 30 ? '#f59e0b' : '#ef4444';
 /* warna status ikut sistem PPRS asal */
-const STBG = { 'Dalam Semakan': ['#fff1d6', '#8a5a00'], 'Disyorkan': ['#e8f0fe', '#1a56b8'], 'Tidak Disyorkan': ['#fdecea', '#b42318'], 'Dibawa ke Mesyuarat FGD': ['#efe8fd', '#5b33b5'], 'Diluluskan': ['#e3f5ec', '#11734b'], 'Ditolak': ['#fdecea', '#b42318'], 'Dalam Pelaksanaan': ['#e0f2f7', '#0b6178'], 'Siap': ['#0f5c4d', '#ffffff'] };
-const STC = { 'Dalam Semakan': '#f59e0b', 'Disyorkan': '#3b82f6', 'Tidak Disyorkan': '#f87171', 'Dibawa ke Mesyuarat FGD': '#8b5cf6', 'Diluluskan': '#16a34a', 'Ditolak': '#b91c1c', 'Dalam Pelaksanaan': '#0891b2', 'Siap': '#0f5c4d' };
+const STBG = { 'Dalam Semakan': ['#fff1d6', '#8a5a00'], 'Disyorkan': ['#e8f0fe', '#1a56b8'], 'Tidak Disyorkan': ['#fdecea', '#b42318'], 'Dibawa ke Mesyuarat FGD': ['#efe8fd', '#5b33b5'], 'Disyorkan dalam Mesyuarat': ['#fdeee2', '#a4470b'], 'Diluluskan': ['#e3f5ec', '#11734b'], 'Ditolak': ['#fdecea', '#b42318'], 'Dalam Pelaksanaan': ['#e0f2f7', '#0b6178'], 'Siap': ['#0f5c4d', '#ffffff'] };
+const STC = { 'Dalam Semakan': '#f59e0b', 'Disyorkan': '#3b82f6', 'Tidak Disyorkan': '#f87171', 'Dibawa ke Mesyuarat FGD': '#8b5cf6', 'Disyorkan dalam Mesyuarat': '#ea7a1a', 'Diluluskan': '#16a34a', 'Ditolak': '#b91c1c', 'Dalam Pelaksanaan': '#0891b2', 'Siap': '#0f5c4d' };
 const tag = s => { const c = STBG[s] || ['#eef0f4', '#475569']; return `<span class="tag" style="background:${c[0]};color:${c[1]}">${esc(s)}</span>`; };
 const ssTag = s => `<span class="tag ss-${esc(String(s).split(' ')[0])}">${esc(s)}</span>`;
 const pbar = (v, c) => `<div class="pbar"><i style="width:${clamp(+v || 0, 0, 100)}%;background:${c || pColor(v)}"></i></div>`;
@@ -501,22 +527,26 @@ function pumpPhotos() {
       .catch(() => { }).finally(() => { photoBusy--; pumpPhotos(); });
   }
 }
+const JAWATAN = () => ['state_admin', 'district_officer', 'monitoring_officer'].map(k => (S.meta && S.meta.peranan && S.meta.peranan[k]) || k);
 /* pemilih gambar: butang "Ambil Gambar" (kamera) & "Dari Fail" */
 const MAX_GAMBAR = 12;
-const picker = (label, req) => `<div class="fld full"><label>${label}${req ? ' <span class="req">*</span>' : ''}</label><div class="pick" data-pick${req ? ' data-req="1"' : ''}>
-  <input type="file" accept="image/*" capture="environment" class="pick-cam" hidden><input type="file" accept="image/*" multiple class="pick-file" hidden>
-  <div class="pick-btns"><button type="button" class="btn" data-act="pickCam">${ic('camera', 18)} Ambil Gambar</button><button type="button" class="btn" data-act="pickFile">${ic('folder', 18)} Dari Fail</button></div>
-  <div class="pick-list"></div><small class="muted pick-n">Tiada gambar dipilih · maks. ${MAX_GAMBAR} gambar</small></div></div>`;
-const pickFiles = f => { const p = f.querySelector('[data-pick]'); return p && p._files ? p._files.slice() : []; };
+const picker = (label, req, o = {}) => `<div class="fld full"><label>${label}${req ? ' <span class="req">*</span>' : ''}</label><div class="pick" data-pick="${o.name || 'gambar'}"${req ? ' data-req="1"' : ''}${o.pdf ? ' data-pdf="1"' : ''}>
+  <input type="file" accept="image/*" capture="environment" class="pick-cam" hidden><input type="file" accept="${o.pdf ? 'image/*,application/pdf' : 'image/*'}" multiple class="pick-file" hidden>
+  <div class="pick-btns"><button type="button" class="btn" data-act="pickCam">${ic('camera', 18)} Ambil Gambar</button><button type="button" class="btn" data-act="pickFile">${ic('folder', 18)} ${o.pdf ? 'Dari Fail (gambar / PDF)' : 'Dari Fail'}</button></div>
+  <div class="pick-list"></div><small class="muted pick-n">${o.pdf ? 'Tiada fail dipilih · gambar atau PDF' : `Tiada gambar dipilih · maks. ${MAX_GAMBAR} gambar`}</small></div></div>`;
+const pickFiles = (f, name) => { const p = f.querySelector(name ? `[data-pick="${name}"]` : '[data-pick]'); return p && p._files ? p._files.slice() : []; };
+const PDF_TH = `<div class="pick-pdf">PDF</div>`;
 function pickDraw(p) {
-  const L = p._files || [];
-  p.querySelector('.pick-list').innerHTML = L.map((x, i) => `<div class="pick-th"><img src="${x._u}" alt=""><button type="button" class="pick-x" data-act="pickDel" data-i="${i}" title="Buang">${ic('x', 14)}</button></div>`).join('');
-  p.querySelector('.pick-n').textContent = L.length ? `${L.length} gambar dipilih · maks. ${MAX_GAMBAR}` : `Tiada gambar dipilih · maks. ${MAX_GAMBAR} gambar`;
+  const L = p._files || [], pdf = p.dataset.pdf;
+  p.querySelector('.pick-list').innerHTML = L.map((x, i) => `<div class="pick-th">${x.type === 'application/pdf' ? PDF_TH + `<small class="pick-nm">${esc(x.name)}</small>` : `<img src="${x._u}" alt="">`}<button type="button" class="pick-x" data-act="pickDel" data-i="${i}" title="Buang">${ic('x', 14)}</button></div>`).join('');
+  p.querySelector('.pick-n').textContent = L.length ? `${L.length} ${pdf ? 'fail' : 'gambar'} dipilih · maks. ${MAX_GAMBAR}` : (pdf ? 'Tiada fail dipilih · gambar atau PDF' : `Tiada gambar dipilih · maks. ${MAX_GAMBAR} gambar`);
 }
 function pickAdd(inp) {
   const p = inp.closest('[data-pick]'); if (!p) return;
   p._files = p._files || [];
-  const baru = [...(inp.files || [])].filter(f => f.type.startsWith('image/'));
+  const baru = [...(inp.files || [])].filter(f => f.type.startsWith('image/') || (p.dataset.pdf && f.type === 'application/pdf'));
+  if (p.dataset.pdf && baru.some(f => f.type === 'application/pdf' && f.size > 10 * 1024 * 1024)) toast('Fail PDF melebihi 10MB tidak ditambah.', true);
+  for (let i = baru.length - 1; i >= 0; i--) if (baru[i].type === 'application/pdf' && baru[i].size > 10 * 1024 * 1024) baru.splice(i, 1);
   const ruang = MAX_GAMBAR - p._files.length;
   if (baru.length > ruang) toast(`Maksimum ${MAX_GAMBAR} gambar. ${baru.length - Math.max(ruang, 0)} gambar tidak ditambah.`, true);
   baru.slice(0, Math.max(ruang, 0)).forEach(f => { f._u = URL.createObjectURL(f); p._files.push(f); });
@@ -531,6 +561,23 @@ function readImages(files) {
     r.readAsDataURL(f);
   }))).then(a => a.filter(Boolean));
 }
+async function readLampiran(files) {
+  const fi = files.filter(f => f.type.startsWith('image/')), img = await readImages(fi);
+  const pdf = await Promise.all(files.filter(f => f.type === 'application/pdf').map(f => new Promise(res => { const r = new FileReader(); r.onload = () => res({ name: f.name, type: 'application/pdf', data: r.result }); r.onerror = () => res(null); r.readAsDataURL(f); })));
+  return img.map((x, i) => ({ ...x, name: (fi.length === img.length && fi[i].name) || x.name || 'gambar ' + (i + 1) })).concat(pdf.filter(Boolean));
+}
+async function muatNaikBorang(id, f, btn, baru) {
+  const ada = pickFiles(f, 'gambar').length || pickFiles(f, 'geran').length || pickFiles(f, 'surat').length;
+  if (!ada) return;
+  btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span> Memuat naik fail...';
+  if (pickFiles(f, 'gambar').length) { const imgs = await readImages(pickFiles(f, 'gambar')); if (imgs.length) await call('apiUploadPhotos', id, 'Sebelum', baru ? 'Keadaan rumah semasa siasatan' : 'Gambar tambahan (kemas kini siasatan)', imgs); }
+  for (const [k, j] of [['geran', 'Geran Tanah'], ['surat', 'Surat Kebenaran Guna Tanah']]) if (pickFiles(f, k).length) { const L = await readLampiran(pickFiles(f, k)); if (L.length) await call('apiUploadLampiran', id, j, L); }
+}
+function lampiranCard(p) {
+  const L = p.gambar.filter(g => S.meta.lampiran.includes(g.peringkat));
+  return `<div class="card"><h3>${ic('file', 22, 1.8)} Dokumen Tanah<span class="spacer"></span>${p.boleh.gambar ? `<button class="btn sm no-print" data-act="mdLampiran">${ic('plusSq', 15)} Tambah</button>` : ''}</h3>
+   ${S.meta.lampiran.map(j => { const X = L.filter(g => g.peringkat === j); return `<div style="margin-bottom:10px"><b style="font-size:13px">${esc(j)}</b>${X.length ? X.map(g => `<div class="lamp-i"><span class="lamp-ic">${g.jenis_fail === 'pdf' ? 'PDF' : ic('camera', 16)}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.kapsyen || j)}</span><button class="btn sm" data-act="lampBuka" data-gid="${g.id}" data-nm="${esc(g.kapsyen || j)}">${ic('download', 15)} Buka</button>${p.boleh.padam_gambar ? `<button class="btn sm" data-act="delPhoto" data-gid="${g.id}" title="Padam">${ic('trash', 15)}</button>` : ''}</div>`).join('') : '<div class="muted" style="font-size:13px">Belum dimuat naik</div>'}</div>`; }).join('')}</div>`;
+}
 /* eksport laporan (dijana dalam pelayar) */
 const MONEY_H = h => /\(RM\)/.test(h);
 const fmtCell = (h, v) => typeof v === 'number' ? (MONEY_H(h) ? v.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString('en-MY')) : String(v ?? '');
@@ -541,7 +588,11 @@ function exportXlsx(r) {
   const headRows = [[r.pejabat || ''], ['SISTEM PANGKALAN DATA PPRS'], [r.tajuk.toUpperCase()], [r.skop], ['Dijana: ' + fdt(r.dijana) + ' oleh ' + r.oleh], []];
   const add = (name, aoa, widths) => { let n = name.replace(/[\\/?*[\]:]/g, '').slice(0, 28) || 'Laporan', b = n, i = 2; while (used[n]) n = b.slice(0, 25) + ' ' + i++; used[n] = 1; const ws = XLSX.utils.aoa_to_sheet(aoa); if (widths) ws['!cols'] = widths.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, n); };
   if (r.ringkasan) add('Ringkasan', headRows.concat(r.ringkasan), [40, 24]);
-  r.seksyen.forEach(sx => {
+  if (r.satuHelaian) { // satu helaian bagi rekod tunggal (cth. satu permohonan)
+    let aoa = headRows.slice();
+    r.seksyen.forEach(sx => { aoa = aoa.concat([[sx.tajuk]], sx.kv ? sx.rows : [['Bil.'].concat(sx.head)].concat(sx.rows.length ? sx.rows.map((row, i) => [i + 1].concat(row)) : [['', 'Tiada rekod.']]), [[]]); });
+    add('Maklumat', aoa, [34, 28, 20, 16, 22, 30, 18, 18]);
+  } else r.seksyen.forEach(sx => {
     const aoa = headRows.concat([[sx.tajuk], ['Bil.'].concat(sx.head)], sx.rows.map((row, i) => [i + 1].concat(row)), sx.total ? [[''].concat(sx.total)] : [], sx.nota ? [[], [sx.nota]] : []);
     add(sx.tajuk, aoa, [6].concat(sx.head.map((h, i) => Math.min(45, Math.max(12, h.length + 2, ...sx.rows.slice(0, 200).map(x => String(x[i] ?? '').length + 2))))));
   });
@@ -549,7 +600,7 @@ function exportXlsx(r) {
 }
 function exportPdf(r) {
   if (!window.jspdf) return toast('Pustaka PDF gagal dimuatkan. Semak sambungan internet.', true);
-  const doc = new jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+  const doc = new jspdf.jsPDF({ orientation: r.orient || 'landscape', unit: 'pt', format: 'a4' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
   doc.setFillColor(17, 17, 17); doc.rect(32, 26, W - 64, 44, 'F'); doc.setFillColor(252, 209, 22); doc.rect(32, 70, (W - 64) / 2, 3, 'F'); doc.setFillColor(200, 16, 46); doc.rect(32 + (W - 64) / 2, 70, (W - 64) / 4, 3, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('SISTEM PANGKALAN DATA PPRS', 44, 45); doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text((r.pejabat || '') + '  ·  Program Perumahan Rakyat Sejahtera', 44, 60);
   doc.setTextColor(20, 33, 61); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(r.tajuk.toUpperCase(), W / 2, 92, { align: 'center' });
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(71, 85, 105); doc.text(r.skop + '  |  Dijana: ' + fdt(r.dijana) + ' oleh ' + r.oleh, W / 2, 106, { align: 'center' });
@@ -558,6 +609,7 @@ function exportPdf(r) {
   r.seksyen.forEach(sx => {
     if (y > H - 90) { doc.addPage(); y = 40; }
     doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(200, 16, 46); doc.text(sx.tajuk, 32, y + 4);
+    if (sx.kv) { doc.autoTable({ startY: y + 10, body: sx.rows.map(([k, v]) => [k, String(v ?? '-')]), theme: 'grid', styles: { fontSize: 8.5, cellPadding: 4 }, columnStyles: { 0: { cellWidth: 170, fillColor: [246, 243, 234], fontStyle: 'bold' } }, margin: { left: 32, right: 32 } }); y = doc.lastAutoTable.finalY + 16; return; }
     const body = sx.rows.map((row, i) => [i + 1].concat(row.map((c, j) => fmtCell(sx.head[j], c))));
     if (sx.total) body.push([''].concat(sx.total.map((c, j) => fmtCell(sx.head[j], c))));
     const numCols = {}; sx.head.forEach((h, j) => { if (sx.rows.some(rw => typeof rw[j] === 'number')) numCols[j + 1] = { halign: 'right' }; });
@@ -569,16 +621,71 @@ function exportPdf(r) {
   const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(148, 163, 184); doc.text(`Muka surat ${i} / ${n}  ·  Dokumen dijana oleh sistem`, W - 32, H - 16, { align: 'right' }); }
   doc.save(fileName(r) + '.pdf'); toast('Fail PDF dimuat turun');
 }
+/* Word (.docx sebenar) – pustaka dimuat hanya bila diperlukan */
+const DOCX_URL = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+let docxLoading = null;
+function loadDocx() {
+  if (window.docx) return Promise.resolve();
+  return docxLoading = docxLoading || new Promise((res, rej) => { const s = document.createElement('script'); s.src = DOCX_URL; s.onload = res; s.onerror = () => { docxLoading = null; rej(new Error('Pustaka Word gagal dimuatkan. Semak sambungan internet.')); }; document.head.appendChild(s); });
+}
+function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+async function exportDocx(r) {
+  await loadDocx();
+  const D = window.docx, land = (r.orient || 'landscape') === 'landscape';
+  const P = (t, o = {}) => new D.Paragraph({ alignment: o.c ? D.AlignmentType.CENTER : undefined, spacing: { after: o.after ?? 80 }, children: [new D.TextRun({ text: String(t ?? ''), bold: !!o.b, italics: !!o.i, size: o.sz || 18, color: o.color, font: 'Arial' })] });
+  const cell = (t, o = {}) => new D.TableCell({ columnSpan: o.span, shading: o.fill ? { fill: o.fill, type: D.ShadingType.CLEAR, color: 'auto' } : undefined, margins: { top: 40, bottom: 40, left: 70, right: 70 }, children: String(t ?? '').split('\n').map(x => P(x, { b: o.b, sz: o.sz || 16, after: 0, color: o.color })) });
+  const table = rows => new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, rows });
+  const kids = [P(r.pejabat || '', { b: 1, c: 1, sz: 20 }), P('SISTEM PANGKALAN DATA PPRS', { b: 1, c: 1, sz: 22, color: 'C8102E' }), P(r.tajuk.toUpperCase(), { b: 1, c: 1, sz: 24 }), P(r.skop + '  |  Dijana: ' + fdt(r.dijana) + ' oleh ' + r.oleh, { c: 1, sz: 16, color: '555555', after: 200 })];
+  if (r.ringkasan) kids.push(table(r.ringkasan.map(([k, v]) => new D.TableRow({ children: [cell(k, { fill: 'FFF8D6' }), cell(fmtCell(/RM/.test(k) ? '(RM)' : '', v), { b: 1 })] }))), P('', { after: 160 }));
+  r.seksyen.forEach(sx => {
+    kids.push(P(sx.tajuk, { b: 1, sz: 20, color: 'C8102E', after: 60 }));
+    let rows;
+    if (sx.kv) rows = sx.rows.map(([k, v]) => new D.TableRow({ children: [cell(k, { b: 1, fill: 'F6F3EA' }), cell(v ?? '-')] }));
+    else {
+      const n = sx.head.length + 1;
+      rows = [new D.TableRow({ tableHeader: true, children: ['Bil.'].concat(sx.head).map(h => cell(h, { b: 1, fill: '111111', color: 'FCD116' })) })]
+        .concat(sx.rows.map((row, i) => new D.TableRow({ children: [cell(i + 1)].concat(row.map((c, j) => cell(fmtCell(sx.head[j], c)))) })));
+      if (!sx.rows.length) rows.push(new D.TableRow({ children: [cell('Tiada rekod.', { span: n })] }));
+      if (sx.total) rows.push(new D.TableRow({ children: [cell('', { fill: 'FFF3C4' })].concat(sx.total.map((c, j) => cell(fmtCell(sx.head[j], c), { b: 1, fill: 'FFF3C4' }))) }));
+    }
+    kids.push(table(rows));
+    if (sx.nota) kids.push(P(sx.nota, { i: 1, sz: 14, color: '64748B' }));
+    kids.push(P('', { after: 160 }));
+  });
+  kids.push(P('Dokumen dijana oleh sistem', { sz: 14, color: '94A3B8' }));
+  const doc = new D.Document({ creator: 'Sistem Pangkalan Data PPRS', title: r.tajuk, sections: [{ properties: { page: { size: { orientation: land ? D.PageOrientation.LANDSCAPE : D.PageOrientation.PORTRAIT }, margin: { top: 720, bottom: 720, left: 720, right: 720 } } }, children: kids }] });
+  saveBlob(await D.Packer.toBlob(doc), fileName(r) + '.docx'); toast('Fail Word dimuat turun');
+}
+async function exportR(r, fmt) { if (fmt === 'xlsx') return exportXlsx(r); if (fmt === 'docx') return exportDocx(r); return exportPdf(r); }
+const expBtns = attrs => `<div class="exp-btns no-print">${[['docx', 'word', 'Word'], ['pdf', 'download', 'PDF'], ['xlsx', 'excel', 'Excel']].map(([f, i, l]) => `<button class="btn" ${attrs} data-fmt="${f}">${ic(i, 18)} ${l}</button>`).join('')}</div>`;
 async function doExport(jenis, params, fmt, btn) {
   busy(btn, true);
-  try { const r = await call('apiReport', jenis, params); fmt === 'xlsx' ? exportXlsx(r) : exportPdf(r); }
+  try { const r = await call('apiReport', jenis, params); await exportR(r, fmt); }
   catch (e) { toast(e.message, true); } finally { busy(btn, false); }
 }
+/* satu permohonan → laporan (Word / PDF / Excel) */
+function appReport(p) {
+  const v = x => x === null || x === undefined || x === '' ? '-' : x, w = x => x === null || x === undefined || x === '' ? '-' : RM(x);
+  return { tajuk: 'Maklumat Permohonan PPRS ' + p.rujukan, skop: p.nama + ' · ' + p.jenis_bantuan + ' · ' + p.status, dijana: new Date().toISOString(), oleh: S.me.nama, pejabat: S.meta.nama_pejabat, orient: 'portrait', satuHelaian: 1,
+    seksyen: [
+      { tajuk: 'A. Maklumat Pemohon', kv: 1, rows: [['No. Rujukan', p.rujukan], ['Jenis Bantuan', p.jenis_bantuan], ['Nama Pemohon', p.nama], ['No. Kad Pengenalan', p.no_kp], ['Umur / Jantina', (p.umur != null ? p.umur + ' tahun' : '-') + (p.jantina ? ' · ' + p.jantina : '')], ['No. Telefon', v(p.no_telefon)], ['Alamat', [p.alamat, p.kampung, p.poskod, p.daerah].filter(Boolean).join(', ') || '-'], ['Mukim', v(p.mukim)], ['Parlimen / DUN', [p.parlimen, p.dun].filter(Boolean).join(' / ') || '-'], ['Pekerjaan', v(p.pekerjaan)]] },
+      { tajuk: 'B. Status KIR & e-Kasih', kv: 1, rows: [['Status KIR', v(p.status_kir)], ['Status e-Kasih', v(p.status_ekasih)], ['Kategori e-Kasih', v(p.kategori)], ['Tarikh Semakan e-Kasih', fd(p.tarikh_semakan_ekasih)], ['Pendapatan Ketua Rumah Sebulan', w(p.pendapatan_ketua)], ['Bilangan Isi Rumah', v(p.bil_isi_rumah)], ['Pendapatan Isi Rumah Sebulan', w(p.pendapatan)], ['Pendapatan Per Kapita', w(p.perkapita)], ['Kumpulan Sasar', v(p.kumpulan_sasar)], ['Bantuan Lain Diterima', v(p.bantuan_lain)], ['Bantuan JKM / Baitulmal (sebulan)', w(p.bantuan_jkm) + ' / ' + w(p.bantuan_baitulmal)]] },
+      { tajuk: 'Ahli Isi Rumah', head: ['Nama', 'Hubungan', 'Umur', 'Status', 'Pekerjaan / Sekolah / IPT', 'Pendapatan (RM)'], rows: p.ahli.map(a => [a.nama || '-', a.hubungan || '-', a.umur ?? '-', a.status || '-', a.keterangan || '-', +a.pendapatan || 0]) },
+      { tajuk: 'C. Maklumat Pasangan', kv: 1, rows: [['Nama Pasangan', v(p.nama_pasangan)], ['No. KP Pasangan', v(p.no_kp_pasangan)], ['No. Telefon Pasangan', v(p.no_telefon_pasangan)]] },
+      { tajuk: 'D. Status Permohonan & Kelulusan', kv: 1, rows: [['Tarikh Permohonan', fd(p.tarikh_permohonan)], ['Tarikh Lawatan Tapak', fd(p.tarikh_lawatan)], ['Status', p.status + ' (sejak ' + fd(p.tarikh_status) + ')'], ['Bil. Mesyuarat FGD', v(p.bil_fgd)], ['Tarikh Lulus', fd(p.tarikh_lulus)], ['Tarikh Mula / Jangka Siap / Siap', fd(p.tarikh_mula) + ' / ' + fd(p.tarikh_jangka_siap) + ' / ' + fd(p.tarikh_siap)], ['Kemajuan Kerja', (p.kemajuan || 0) + '%'], ['Didaftar Oleh', v(p.dihantar_oleh)]] },
+      { tajuk: 'E. Ulasan', kv: 1, rows: [['Ulasan Pegawai', v(p.ulasan)], ['Catatan Kelulusan', v(p.catatan_admin)]].concat(p.amaran.length ? [['Amaran', p.amaran.join('; ')]] : []) },
+      { tajuk: 'Sejarah Permohonan', head: ['Tarikh', 'Perkara', 'Catatan', 'Oleh'], rows: p.sejarah.map(x => [fd(x.tarikh), x.jenis === 'kemajuan' ? 'Kemajuan kerja ' + x.kemajuan + '%' : x.status, x.catatan || '-', x.oleh || '-']) },
+      { tajuk: 'Lawatan Tapak', head: ['Tarikh', 'Pegawai', 'Kemajuan (%)', 'Laporan', 'Isu', 'Tindakan', 'Status Susulan'], rows: p.lawatan.map(x => [fd(x.tarikh), x.pegawai, x.kemajuan ?? '-', x.laporan || '-', x.isu || '-', x.tindakan || '-', x.status_susulan]) },
+    ] };
+}
+const B_ = k => !!(S.meta && S.meta.boleh && S.meta.boleh[k]);
 const can = {
-  create: () => S.me.peranan !== 'monitoring_officer',
-  users: () => ['super_admin', 'state_admin'].includes(S.me.peranan),
+  create: () => B_('daftar'),
+  users: () => B_('pengguna'),
   admin: () => S.me.peranan === 'super_admin',
-  lulus: () => ['super_admin', 'state_admin'].includes(S.me.peranan),
+  lulus: () => B_('kelulusan'),
+  laporan: () => B_('laporan'),
+  lawatan: () => B_('lawatan'),
 };
 
 /* =================== UI ASAS =================== */
@@ -610,7 +717,7 @@ function renderLogin(msg, info) {
     <div class="fld"><label for="lu">ID Pengguna / Emel</label><input id="lu" name="username" autocomplete="username" required autofocus></div>
     <div class="fld"><label for="lp">Kata Laluan</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>
     <button class="btn primary" type="submit">${ic('lock', 18)} Log Masuk</button>
-    <p class="muted" style="font-size:12px;margin-top:18px;text-align:center">Akses terhad kepada pegawai yang diberi kebenaran sahaja.<br>Lupa kata laluan? Hubungi Admin PPRS.</p>
+    <p class="muted" style="font-size:12px;margin-top:18px;text-align:center">Akses terhad kepada pegawai yang diberi kebenaran sahaja.<br>Lupa kata laluan? Hubungi pentadbir sistem.</p>
     <a href="#" class="apply-link" data-act="mohon">Belum ada akaun? Mohon Akaun</a>
    </form></div></div>`;
 }
@@ -618,13 +725,13 @@ let applyMeta = null;
 async function renderApply() {
   killCharts();
   $('#root').innerHTML = `<div class="login-wrap"><div class="login-art"><div style="display:flex;gap:14px;align-items:center;position:relative;z-index:2"><div style="width:56px;height:56px">${LOGO}</div><div><b style="font-size:17px">Sistem Pangkalan Data PPRS</b><div style="opacity:.8;font-size:13px">Program Perumahan Rakyat Sejahtera · Daerah Kuala Pilah</div></div></div>
-   <div style="position:relative;z-index:2"><h1>Permohonan akaun pengguna</h1><p>Isi borang ini untuk memohon akses. Admin PPRS akan menyemak permohonan anda serta menetapkan peranan dan DUN.</p></div><div></div></div>
+   <div style="position:relative;z-index:2"><h1>Permohonan akaun pengguna</h1><p>Isi borang ini untuk memohon akses. Pentadbir akan menyemak permohonan anda serta menetapkan peranan dan DUN.</p></div><div></div></div>
    <div class="login-form"><div id="applyBox" style="width:100%;max-width:440px"><div class="loading"><div class="spin"></div></div></div></div></div>`;
   try { applyMeta = applyMeta || await gs('apiApplyMeta'); }
   catch (e) { $('#applyBox').innerHTML = `<div class="err-box">${esc(e.message)}</div><a href="#" class="apply-link" data-act="keLogin">Kembali ke Log Masuk</a>`; return; }
   $('#applyBox').innerHTML = `<form data-form="apply" autocomplete="off"><h2>Mohon Akaun</h2><p class="muted" style="margin:0 0 18px">Medan bertanda <span class="req">*</span> wajib diisi.</p><div id="applyErr"></div>
    <div class="fld"><label>Nama Penuh <span class="req">*</span></label><input name="nama" required maxlength="120"></div>
-   <div class="fld"><label>Jawatan / Pejabat <span class="req">*</span></label><input name="jawatan" required maxlength="120" placeholder="cth: Penolong Pegawai Daerah, PDT Kuala Pilah"></div>
+   <div class="fld"><label>Jawatan <span class="req">*</span></label><select name="jawatan" required><option value="">— Pilih Jawatan —</option>${opt((applyMeta && applyMeta.jawatan) || ['Pegawai', 'Penghulu', 'Pembantu Tadbir DUN'])}</select></div>
    <div class="fld"><label>Emel <span class="req">*</span></label><input name="emel" type="email" required maxlength="120"></div>
    <div class="fld"><label>No. Telefon <span class="req">*</span></label><input name="telefon" required maxlength="30" inputmode="tel"></div>
    <div class="fld"><label>DUN Jagaan</label><div class="chk-grid">${applyMeta.dun.map(d => `<label><input type="checkbox" name="dun" value="${esc(d)}"> ${esc(d)}</label>`).join('')}</div><div class="hint">Tanda satu atau lebih DUN. Biarkan kosong jika bertugas untuk seluruh daerah.</div></div>
@@ -653,11 +760,11 @@ const NAV = [
   { h: '#/senarai', l: 'Senarai Permohonan', i: 'list' },
   { h: '#/pemantauan', l: 'Pemantauan', i: 'chart', badge: true },
   { h: '#/lawatan', l: 'Lawatan Tapak', i: 'pin' },
-  { h: '#/laporan', l: 'Laporan', i: 'file' },
+  { h: '#/laporan', l: 'Laporan', i: 'file', show: () => can.laporan() },
   { h: '#/pengguna', l: 'Pengguna', i: 'users', show: () => can.users(), pn: true },
   { h: '#/tetapan', l: 'Tetapan', i: 'gear' },
 ];
-const userScope = () => S.me && S.me.dun && !['super_admin', 'state_admin'].includes(S.me.peranan) ? 'DUN ' + S.me.dun : 'Daerah Kuala Pilah';
+const userScope = () => S.me && S.me.dun && !B_('semua_dun') ? 'DUN ' + S.me.dun : 'Daerah Kuala Pilah';
 const scopeLabel = (f = F) => f.dun ? 'DUN ' + f.dun : userScope();
 function renderShell() {
   $('#root').innerHTML = `<div class="app">
@@ -690,7 +797,12 @@ function renderNav() {
   const b = $('#bellBtn'); if (b) b.innerHTML = ic('bell', 26) + (S.notif.length ? `<span class="cnt">${S.notif.length > 99 ? '99+' : S.notif.length}</span>` : '');
 }
 async function loadNotif() {
-  try { const P = await call('apiList', { amaran: 1 }); S.notif = P.map(p => ({ p, m: p.amaran.join(' · ') })); renderNav(); } catch { }
+  try {
+    const P = await call('apiList', { amaran: 1 });
+    const T = B_('kelulusan') ? await call('apiList', { status: 'Disyorkan' }) : B_('status_semakan') ? await call('apiList', { status: 'Dalam Semakan' }) : [];
+    S.notif = T.map(p => ({ p, t: 1, m: p.status === 'Disyorkan' ? 'Disyorkan – menunggu keputusan Admin untuk Mesyuarat FGD' : 'Menunggu siasatan & syor anda' })).concat(P.filter(p => !T.some(x => x.id === p.id)).map(p => ({ p, m: p.amaran.join(' · ') })));
+    renderNav();
+  } catch { }
 }
 
 /* =================== MASA NYATA =================== */
@@ -745,6 +857,15 @@ function filterBar(keys = ['dun', 'tahun', 'jenis', 'kategori', 'status'], extra
 }
 
 /* =================== DASHBOARD =================== */
+/* aliran kerja: siapa buat apa, dan berapa permohonan di setiap peringkat */
+function aliranKerja(c) {
+  const R = S.meta.peranan, pp = R.district_officer + ' / ' + R.monitoring_officer;
+  const L = [['Dalam Semakan', 'Siasatan & daftar borang', pp], ['Disyorkan', 'Menunggu keputusan Admin', 'Admin'], ['Dibawa ke Mesyuarat FGD', 'Dibentang dalam FGD', 'Admin'], ['Disyorkan dalam Mesyuarat', 'Syor mesyuarat FGD', 'Admin'], ['Diluluskan', 'Kelulusan', 'Admin'], ['Dalam Pelaksanaan', 'Kerja di tapak', 'Admin / ' + pp], ['Siap', 'Rumah siap', 'Admin']];
+  const tk = (c['Tidak Disyorkan'] || 0), tl = (c['Ditolak'] || 0);
+  return `<div class="card flow-card" style="margin-top:18px"><h3>${ic('layers', 22, 1.8)} Aliran Kerja Permohonan<span class="spacer"></span><small class="muted" style="font-weight:500">Klik peringkat untuk lihat senarai</small></h3>
+   <div class="flow">${L.map(([st, d, w], i) => `<div class="flow-s${c[st] ? ' on' : ''}" data-act="kpi" data-st="${esc(st)}" style="--c:${STC[st]}"><div class="flow-n">${c[st] || 0}</div><b>${i + 1}. ${esc(st)}</b><small>${esc(d)}</small><span class="flow-w">${esc(w)}</span></div>`).join('<div class="flow-a">›</div>')}</div>
+   <div class="flow-x"><span data-act="kpi" data-st="Tidak Disyorkan">${tag('Tidak Disyorkan')} <b>${tk}</b></span><span data-act="kpi" data-st="Ditolak">${tag('Ditolak')} <b>${tl}</b></span><small class="muted">Penghulu / PT DUN hantar syor (Disyorkan / Tidak Disyorkan) selepas siasatan. Status seterusnya hanya ditukar oleh Admin.</small></div></div>`;
+}
 async function pgDash(a, b, post) {
   const d = await call('apiDashboard', fo(['dun', 'tahun', 'jenis', 'kategori', 'status']));
   const k = d.kpi;
@@ -767,6 +888,7 @@ async function pgDash(a, b, post) {
    ${kpi('k-red', 'xcircle', 'Ditolak / Tidak Disyorkan', k.tolak, '_tolak')}
    <div class="kpi small k-navy" data-act="goAmaran"><div class="circ">${ic('alert', 26, 1.8)}</div><div style="min-width:0"><div class="lbl">Perlu Perhatian (Amaran)</div><div class="val">${k.amaran}</div><div style="font-size:12px;opacity:.9">KP berganda, menunggu lama, lewat</div></div>${WM}</div>
   </div>
+  ${aliranKerja(k.ikut_status || {})}
   <div class="grid row3" style="margin-top:18px">
    <div class="card"><h3>${ic('trend', 22, 1.8)} Permohonan & Kelulusan (12 bulan)</h3><div class="chart-box"><canvas id="cTrend"></canvas></div></div>
    <div class="card"><h3>Status Permohonan</h3><div class="chart-box"><canvas id="cStatus"></canvas></div></div>
@@ -817,7 +939,7 @@ async function pgSenarai() {
 }
 function sortedList() {
   const q = F.q.toLowerCase(); const { k, d } = S.sort;
-  return listCache.filter(p => !q || [p.nama, p.rujukan, p.no_kp, p.kampung, p.mukim, p.dun, p.alamat, p.no_telefon, p.kontraktor, p.bil_fgd].join(' ').toLowerCase().includes(q))
+  return listCache.filter(p => !q || [p.nama, p.rujukan, p.no_kp, p.kampung, p.mukim, p.dun, p.alamat, p.no_telefon, p.bil_fgd].join(' ').toLowerCase().includes(q))
     .sort((a, b) => { let x = a[k], y = b[k]; if (typeof x === 'number' || typeof y === 'number') { x = +x || 0; y = +y || 0; } else { x = String(x || ''); y = String(y || ''); } return (x > y ? 1 : x < y ? -1 : 0) * d; });
 }
 function listTable() {
@@ -835,6 +957,24 @@ function listTable() {
 }
 
 /* =================== DAFTAR / EDIT PERMOHONAN =================== */
+/* ahli isi rumah: bilangan & pendapatan isi rumah dikira automatik */
+const ahliRow = (a = {}) => `<div class="ahli-row" data-ahli>
+  <input data-k="nama" placeholder="Nama" maxlength="120" value="${esc(a.nama || '')}" style="text-transform:uppercase">
+  <select data-k="hubungan">${opt(S.meta.hubungan, a.hubungan || '', 'Hubungan')}</select>
+  <input data-k="umur" type="number" min="0" max="120" placeholder="Umur" value="${a.umur ?? ''}">
+  <select data-k="status">${opt(S.meta.status_ahli, a.status || '', 'Status')}</select>
+  <input data-k="keterangan" placeholder="Pekerjaan / sekolah / IPT" maxlength="160" value="${esc(a.keterangan || '')}">
+  <input data-k="pendapatan" type="number" min="0" step="0.01" placeholder="RM sebulan" value="${a.pendapatan || a.pendapatan === 0 ? a.pendapatan : ''}">
+  <button type="button" class="icon-btn" data-act="ahliDel" title="Buang">${ic('x', 16)}</button></div>`;
+const ahliJumlah = (ketua, A) => Math.round(((+ketua || 0) + A.reduce((t, a) => t + (+a.pendapatan || 0), 0)) * 100) / 100;
+const pkTeks = (jum, n) => 'Per kapita: ' + RM(Math.round(jum / n * 100) / 100) + ' (' + n + ' orang). Dikira automatik.';
+const ahliData = f => [...f.querySelectorAll('[data-ahli]')].map(r => { const o = {}; r.querySelectorAll('[data-k]').forEach(x => o[x.dataset.k] = x.value.trim()); return o; }).filter(a => a.nama || a.hubungan || a.status || a.pendapatan);
+function ahliKira(f) {
+  if (!f || !f.pendapatan_ketua) return;
+  const A = ahliData(f), n = 1 + A.length, jum = ahliJumlah(f.pendapatan_ketua.value, A);
+  f.bil_isi_rumah.value = n; f.pendapatan.value = jum.toFixed(2); f.ahli_isi_rumah.value = JSON.stringify(A);
+  const h = $('#pkInfo'); if (h) h.textContent = pkTeks(jum, n);
+}
 async function pgDaftar(id) {
   if (!can.create()) return `<div class="card">${emptyBox('Peranan anda tidak dibenarkan mendaftar permohonan.', 'lock')}</div>`;
   const p = id ? await call('apiGet', +id) : null;
@@ -867,11 +1007,15 @@ async function pgDaftar(id) {
     ${fl('status_kir', 'Status KIR', inp('status_kir', 'text', 'list="dlKir" maxlength="200" placeholder="Pilih atau taip"') + dl('dlKir', M.status_kir))}
     ${fl('status_ekasih', 'Status e-Kasih', sel('status_ekasih', M.status_ekasih, '—'))}
     ${fl('kategori', 'Kategori e-Kasih', sel('kategori', M.kategori, '—'))}
-    ${fl('no_ekasih', 'No. e-Kasih', inp('no_ekasih', 'text', 'maxlength="60"'))}
     ${fl('tarikh_semakan_ekasih', 'Tarikh Semakan e-Kasih', inp('tarikh_semakan_ekasih', 'date', `max="${todayIso()}"`))}
-    ${fl('pendapatan', 'Pendapatan Isi Rumah Sebulan (RM)', inp('pendapatan', 'number', 'min="0" step="0.01" data-input="pk"'))}
-    ${fl('pendapatan_ketua', 'Pendapatan Ketua Rumah Sebulan (RM)', inp('pendapatan_ketua', 'number', 'min="0" step="0.01"'))}
-    ${fl('bil_isi_rumah', 'Bilangan Isi Rumah', inp('bil_isi_rumah', 'number', 'min="0" step="1" data-input="pk"') + `<div class="hint" id="pkInfo"></div>`)}
+    ${fl('pendapatan_ketua', 'Pendapatan Ketua Rumah Sebulan (RM)', inp('pendapatan_ketua', 'number', 'min="0" step="0.01" data-input="ahli" placeholder="Pendapatan pemohon / ketua rumah"'))}
+    <div class="fld full"><label>Ahli Isi Rumah <small class="muted" style="font-weight:400">(selain pemohon / ketua rumah)</small></label>
+     <div id="ahliList" data-input="ahli">${(v.ahli || []).map(ahliRow).join('')}</div>
+     <button type="button" class="btn" data-act="ahliAdd" style="margin-top:8px">${ic('plusSq', 16)} Tambah Ahli Isi Rumah</button>
+     <input type="hidden" name="ahli_isi_rumah"><input type="hidden" name="_kira" value="1">
+     ${p && !(v.ahli || []).length && (v.bil_isi_rumah || 0) > 1 ? `<div class="info-box" style="margin:10px 0 0">Rekod lama: bilangan isi rumah tercatat ${v.bil_isi_rumah} orang tanpa senarai ahli. Sila masukkan ahli isi rumah supaya kiraan automatik tepat.</div>` : ''}</div>
+    ${fl('bil_isi_rumah', 'Bilangan Isi Rumah (auto)', `<input id="f_bil_isi_rumah" name="bil_isi_rumah" type="number" class="auto" readonly value="${1 + (v.ahli || []).length}">`)}
+    ${fl('pendapatan', 'Pendapatan Isi Rumah Sebulan (RM) (auto)', `<input id="f_pendapatan" name="pendapatan" type="number" class="auto" readonly value="${ahliJumlah(v.pendapatan_ketua, v.ahli || []).toFixed(2)}">` + `<div class="hint" id="pkInfo">${pkTeks(ahliJumlah(v.pendapatan_ketua, v.ahli || []), 1 + (v.ahli || []).length)}</div>`)}
     ${fl('kumpulan_sasar', 'Kumpulan Sasar', checks('kumpulan_sasar', M.kumpulan_sasar) + `<div class="hint">Warga Emas (${M.umur_warga_emas}+), Ibu Tunggal dan OKU ditanda secara automatik mengikut No. KP dan Status KIR.</div>`, 'full')}
     ${fl('bantuan_lain', 'Bantuan Lain Yang Diterima', checks('bantuan_lain', M.bantuan_lain) + `<input name="bantuan_lain" placeholder="Lain-lain (jika ada)" maxlength="100" style="margin-top:8px">`, 'full')}
     ${fl('bantuan_jkm', 'Jumlah Bantuan JKM (RM Sebulan)', inp('bantuan_jkm', 'number', 'min="0" step="0.01"'))}
@@ -884,7 +1028,10 @@ async function pgDaftar(id) {
     ${fl('tarikh_permohonan', 'Tarikh Permohonan', inp('tarikh_permohonan', 'date', `required max="${todayIso()}"`), '', 1)}
     ${fl('tarikh_lawatan', 'Tarikh Lawatan Tapak', inp('tarikh_lawatan', 'date', `max="${todayIso()}"`))}
     ${fl('ulasan', 'Ulasan Pegawai', `<textarea id="f_ulasan" name="ulasan" maxlength="4000" placeholder="Contoh: Pemohon ingin memohon baik pulih bagi dinding rumah yang telah reput dimamah anai-anai...">${val('ulasan')}</textarea>`, 'full')}
-    ${p ? '' : `<div class="form-sec">${ic('camera', 18)} E. Gambar Rumah</div>${picker('Gambar keadaan rumah')}`}
+    <div class="form-sec">${ic('camera', 18)} E. Gambar Rumah${p ? ' (tambah gambar baharu jika ada perubahan)' : ''}</div>${picker(p ? 'Tambah gambar keadaan rumah' : 'Gambar keadaan rumah (wajib sekurang-kurangnya 1)', !p)}
+    <div class="form-sec">${ic('file', 18)} F. Dokumen Tanah</div>
+    ${picker('Geran Tanah', 0, { name: 'geran', pdf: 1 })}
+    ${picker('Surat Kebenaran Guna Tanah', 0, { name: 'surat', pdf: 1 })}
    </div>
    <div class="form-actions"><a class="btn" href="${p ? '#/permohonan/' + p.id : '#/senarai'}">Batal</a><button class="btn primary" type="submit">${ic('save', 18)} ${p ? 'Simpan Perubahan' : 'Daftar Permohonan'}</button></div>
   </form>`;
@@ -895,19 +1042,20 @@ let cur = null;
 async function pgPermohonan(id, b, post) {
   const p = cur = await call('apiGet', +id);
   const lulus = S.meta.status_lulus.includes(p.status);
-  const gal = UI.gal === 'Semua' ? p.gambar : p.gambar.filter(g => g.peringkat === UI.gal);
+  const galA = p.gambar.filter(g => !S.meta.lampiran.includes(g.peringkat)), gal = UI.gal === 'Semua' ? galA : galA.filter(g => g.peringkat === UI.gal);
   const kv = (l, v, full) => `<div ${full ? 'style="grid-column:1/-1"' : ''}><small>${l}</small><b>${v === '' || v == null ? '-' : v}</b></div>`;
   const n2 = v => v == null || v === '' ? '-' : RM(v);
-  const steps = ['Dalam Semakan', 'Disyorkan', 'Dibawa ke Mesyuarat FGD', 'Diluluskan', 'Dalam Pelaksanaan', 'Siap'];
+  const steps = ['Dalam Semakan', 'Disyorkan', 'Dibawa ke Mesyuarat FGD', 'Disyorkan dalam Mesyuarat', 'Diluluskan', 'Dalam Pelaksanaan', 'Siap'];
   const si = steps.indexOf(p.status), tolak = S.meta.status_tolak.includes(p.status);
   return `<div class="page-head"><div><a href="#/senarai" class="muted" style="font-size:13px">← Kembali ke senarai</a><h2 style="margin-top:6px">${esc(p.nama)}</h2><p>${esc(p.rujukan)} · ${esc(p.jenis_bantuan)} · ${tag(p.status)}</p></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap" class="no-print">
-    ${p.boleh.status ? `<button class="btn primary" data-act="mdStatus">${ic('flag', 18)} Tukar Status</button>` : ''}
-    ${lulus && p.boleh.pantau ? `<button class="btn" data-act="mdUpdate">${ic('hammer', 18)} Kemajuan Kerja</button>` : ''}
-    ${p.boleh.pantau ? `<button class="btn" data-act="mdVisit" data-id="${p.id}">${ic('pin', 18)} Lawatan Tapak</button>` : ''}
+    ${p.boleh.lulus ? `<button class="btn primary" data-act="mdStatus">${ic('flag', 18)} Tukar Status</button>` : p.boleh.status && p.status === 'Dalam Semakan' ? `${p.status !== 'Disyorkan' ? `<button class="btn primary" data-act="mdSyor" data-st="Disyorkan">${ic('check', 18)} Syorkan ke Admin (FGD)</button>` : ''}${p.status !== 'Tidak Disyorkan' ? `<button class="btn" data-act="mdSyor" data-st="Tidak Disyorkan">${ic('xcircle', 18)} Tidak Disyorkan</button>` : ''}` : ''}
+    ${lulus && p.boleh.kemajuan ? `<button class="btn" data-act="mdUpdate">${ic('hammer', 18)} Kemajuan Kerja</button>` : ''}
+    ${p.boleh.lawatan ? `<button class="btn" data-act="mdVisit" data-id="${p.id}">${ic('pin', 18)} Lawatan Tapak</button>` : ''}
     ${p.boleh.edit ? `<a class="btn" href="#/daftar/${p.id}">${ic('edit', 18)} Edit</a>` : ''}
     <button class="btn" data-act="print" title="Cetak">${ic('print', 18)}</button>
-    ${p.boleh.padam ? `<button class="btn danger" data-act="delApp" title="Padam">${ic('trash', 18)}</button>` : ''}</div></div>
+    ${p.boleh.padam ? `<button class="btn danger" data-act="delApp" title="Padam">${ic('trash', 18)}</button>` : ''}</div>
+   ${p.boleh.dokumen ? expBtns('data-act="expApp"') : ''}</div>
   ${p.amaran.length ? `<div class="err-box" style="display:flex;gap:10px;align-items:flex-start">${ic('alert', 20)} <span><b>Amaran:</b> ${p.amaran.map(esc).join('<br>')}</span></div>` : ''}
   <div class="card no-print" style="margin-bottom:18px;padding:14px 18px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px">${steps.map((s, i) => `<span class="tag" style="${tolak ? 'background:#eef0f4;color:#94a3b8' : i < si ? 'background:#e3f5ec;color:#11734b' : i === si ? `background:${STBG[s][0]};color:${STBG[s][1]};outline:2px solid ${STC[s]}` : 'background:#eef0f4;color:#94a3b8'}">${i < si && !tolak ? '✓ ' : ''}${esc(s)}</span>${i < steps.length - 1 ? '<span class="muted">›</span>' : ''}`).join('')}${tolak ? `<span style="margin-left:8px">${tag(p.status)}</span>` : ''}</div></div>
   <div class="grid det-grid">
@@ -921,20 +1069,22 @@ async function pgPermohonan(id, b, post) {
     <div class="card"><h3>${ic('idcard', 22, 1.8)} B. Status KIR & e-Kasih</h3>
      <div class="kv">
       ${kv('Status KIR', esc(p.status_kir))}${kv('Status e-Kasih', esc(p.status_ekasih))}${kv('Kategori e-Kasih', esc(p.kategori))}
-      ${kv('No. e-Kasih', esc(p.no_ekasih))}${kv('Tarikh Semakan e-Kasih', fd(p.tarikh_semakan_ekasih))}${kv('Bilangan Isi Rumah', dash(p.bil_isi_rumah))}
+      ${kv('Tarikh Semakan e-Kasih', fd(p.tarikh_semakan_ekasih))}${kv('Bilangan Isi Rumah', dash(p.bil_isi_rumah))}
       ${kv('Pendapatan Isi Rumah', n2(p.pendapatan))}${kv('Pendapatan Ketua Rumah', n2(p.pendapatan_ketua))}${kv('Pendapatan Per Kapita', p.perkapita != null ? RM(p.perkapita) : '-')}
       ${kv('Kumpulan Sasar', esc(p.kumpulan_sasar))}${kv('Bantuan Lain Diterima', esc(p.bantuan_lain))}${kv('Bantuan JKM / Baitulmal (sebulan)', n2(p.bantuan_jkm) + ' / ' + n2(p.bantuan_baitulmal))}
-     </div></div>
+     </div>
+     <h4 style="margin:18px 0 8px">Ahli Isi Rumah (${p.ahli.length})</h4>
+     ${p.ahli.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nama</th><th>Hubungan</th><th class="num">Umur</th><th>Status</th><th>Pekerjaan / Sekolah / IPT</th><th class="num">Pendapatan</th></tr></thead><tbody>${p.ahli.map(a => `<tr><td class="nm">${esc(a.nama || '-')}</td><td>${esc(a.hubungan || '-')}</td><td class="num">${a.umur ?? '-'}</td><td>${esc(a.status || '-')}</td><td>${esc(a.keterangan || '-')}</td><td class="num">${RM(a.pendapatan || 0)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Tiada ahli isi rumah direkodkan.</p>'}</div>
     <div class="card"><h3>${ic('users', 22, 1.8)} C. Maklumat Pasangan</h3>
      ${p.nama_pasangan || p.no_kp_pasangan ? `<div class="kv">${kv('Nama Pasangan', esc(p.nama_pasangan))}${kv('No. KP Pasangan', esc(p.no_kp_pasangan))}${kv('No. Telefon Pasangan', esc(p.no_telefon_pasangan))}</div>` : '<p class="muted" style="margin:0">Tiada maklumat pasangan.</p>'}</div>
     <div class="card"><h3>${ic('file', 22, 1.8)} D. Permohonan & Ulasan</h3>
      <div class="kv">${kv('Tarikh Permohonan', fd(p.tarikh_permohonan))}${kv('Tarikh Lawatan Tapak', fd(p.tarikh_lawatan))}${kv('Didaftar Oleh', esc(p.dihantar_oleh))}</div>
      ${p.ulasan ? `<p style="margin:16px 0 0;padding:12px;background:#f6f8fc;border-radius:9px;white-space:pre-wrap"><b>Ulasan Pegawai:</b><br>${esc(p.ulasan)}</p>` : ''}</div>
     <div class="card"><h3>${ic('camera', 22, 1.8)} Galeri Gambar<span class="spacer"></span><small class="muted" style="font-weight:400;font-size:13px">${p.gambar.length} gambar</small></h3>
-     <div class="ph-tabs">${['Semua', ...S.meta.peringkat].map(t => `<button class="chip ${UI.gal === t ? 'on' : ''}" data-act="gal" data-t="${t}">${t} (${t === 'Semua' ? p.gambar.length : p.gambar.filter(g => g.peringkat === t).length})</button>`).join('')}</div>
-     <div class="gallery">${gal.map(g => `<figure data-act="lb" data-gid="${g.id}" data-cap="${esc(g.peringkat)}${g.kapsyen ? ' – ' + esc(g.kapsyen) : ''} · ${fd(g.dicipta)}"><img data-gid="${g.id}" alt=""><figcaption>${esc(g.peringkat)}${g.kapsyen ? ': ' + esc(g.kapsyen) : ''}</figcaption>${p.boleh.pantau ? `<button class="del no-print" data-act="delPhoto" data-id="${g.id}">${ic('x', 14)}</button>` : ''}</figure>`).join('')}
-      ${p.boleh.pantau ? `<div class="upl no-print" data-act="mdPhoto">${ic('upload', 26, 1.6)}<span>Muat naik gambar</span></div>` : ''}</div>
-     ${!gal.length && !p.boleh.pantau ? emptyBox('Tiada gambar', 'camera') : ''}</div>
+     <div class="ph-tabs">${['Semua', ...S.meta.peringkat].map(t => `<button class="chip ${UI.gal === t ? 'on' : ''}" data-act="gal" data-t="${t}">${t} (${t === 'Semua' ? galA.length : galA.filter(g => g.peringkat === t).length})</button>`).join('')}</div>
+     <div class="gallery">${gal.map(g => `<figure data-act="lb" data-gid="${g.id}" data-cap="${esc(g.peringkat)}${g.kapsyen ? ' – ' + esc(g.kapsyen) : ''} · ${fd(g.dicipta)}"><img data-gid="${g.id}" alt=""><figcaption>${esc(g.peringkat)}${g.kapsyen ? ': ' + esc(g.kapsyen) : ''}</figcaption>${p.boleh.padam_gambar || (p.boleh.gambar && g.user_id === S.me.id) ? `<button class="del no-print" data-act="delPhoto" data-id="${g.id}">${ic('x', 14)}</button>` : ''}</figure>`).join('')}
+      ${p.boleh.gambar ? `<div class="upl no-print" data-act="mdPhoto">${ic('upload', 26, 1.6)}<span>Muat naik gambar</span></div>` : ''}</div>
+     ${!gal.length && !p.boleh.gambar ? emptyBox('Tiada gambar', 'camera') : ''}</div>
     <div class="card"><h3>${ic('clock', 22, 1.8)} Sejarah Permohonan</h3>
      <div class="timeline">${p.sejarah.length ? [...p.sejarah].reverse().map(u => `<div class="ti"><div class="pct" style="${u.jenis === 'kemajuan' ? '' : 'font-size:11px;line-height:1.1'}">${u.jenis === 'kemajuan' ? u.kemajuan + '%' : ic(u.jenis === 'daftar' ? 'plusSq' : 'flag', 18)}</div><div style="flex:1"><b>${u.jenis === 'kemajuan' ? 'Kemajuan kerja ' + u.kemajuan + '%' : esc(u.status)}</b>${u.catatan ? ` – ${esc(u.catatan)}` : ''}<br><small class="muted">${fd(u.tarikh)} · oleh ${esc(u.oleh || '-')}</small></div></div>`).join('') : emptyBox('Belum ada sejarah', 'clock')}</div></div>
    </div>
@@ -944,61 +1094,54 @@ async function pgPermohonan(id, b, post) {
      <div class="dual">
       <div class="lab"><span>Bil. Mesyuarat FGD</span><b>${esc(p.bil_fgd || '-')}</b></div>
       <div class="lab"><span>Tarikh Lulus</span><b>${fd(p.tarikh_lulus)}</b></div>
-      <div class="lab"><span>Kontraktor</span><b style="text-align:right">${esc(p.kontraktor || '-')}</b></div>
      </div>${p.catatan_admin ? `<p style="margin:14px 0 0;padding:10px;background:#fff8eb;border-radius:9px;white-space:pre-wrap;font-size:13px"><b>Catatan Admin:</b><br>${esc(p.catatan_admin)}</p>` : ''}</div>
     ${lulus ? `<div class="card"><h3>${ic('hammer', 22, 1.8)} Pelaksanaan Kerja</h3>
      <div style="text-align:center">${donut(p.kemajuan || 0, 150, 17, pColor(p.kemajuan || 0))}</div>
      <div class="dual" style="margin-top:14px">
       <div class="lab"><span>Tarikh Mula</span><b>${fd(p.tarikh_mula)}</b></div>
       <div class="lab"><span>Tarikh Jangka Siap</span><b style="color:${p.lewat ? 'var(--red)' : 'inherit'}">${fd(p.tarikh_jangka_siap)}${p.lewat ? ` (lewat ${p.hari_lewat} hari)` : ''}</b></div>
-      <div class="lab"><span>Tarikh Siap</span><b>${fd(p.tarikh_siap)}</b></div>
-      <div class="lab"><span>Kontraktor</span><b style="text-align:right">${esc(p.kontraktor || '-')}</b></div></div></div>` : ''}
-    <div class="card"><h3>${ic('folder', 22, 1.8)} Dokumen & Folder</h3>
-     ${p.dokumen_dijana ? `<p class="muted" style="margin:0 0 10px;font-size:13px">Dijana ${fdt(p.dokumen_dijana)}${p.dokumen_lapuk ? ' · <b style="color:var(--orange)">maklumat telah berubah, sila jana semula</b>' : ''}</p>` : '<p class="muted" style="margin:0 0 10px;font-size:13px">Dokumen "Maklumat Permohonan PPRS" belum dijana.</p>'}
-     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      ${p.pautan.pdf ? `<a class="btn sm" href="${esc(p.pautan.pdf)}" target="_blank" rel="noopener">${ic('download', 16)} PDF</a>` : ''}
-      ${p.pautan.word ? `<a class="btn sm" href="${esc(p.pautan.word)}" target="_blank" rel="noopener">${ic('word', 16)} Word</a>` : ''}
-      ${p.pautan.doc ? `<a class="btn sm" href="${esc(p.pautan.doc)}" target="_blank" rel="noopener">${ic('file', 16)} Google Docs</a>` : ''}
-      ${p.pautan.folder ? `<a class="btn sm" href="${esc(p.pautan.folder)}" target="_blank" rel="noopener">${ic('folder', 16)} Folder Drive</a>` : ''}
-     </div>
-     ${p.boleh.pantau ? `<button class="btn primary sm no-print" style="margin-top:12px;width:100%" data-act="janaDoc">${ic('word', 16)} ${p.dokumen_dijana ? 'Jana Semula' : 'Jana'} Dokumen Word & PDF</button>` : ''}</div>
-    <div class="card"><h3>${ic('pin', 22, 1.8)} Lawatan Tapak<span class="spacer"></span>${p.boleh.pantau ? `<button class="btn sm no-print" data-act="mdVisit" data-id="${p.id}">${ic('plusSq', 15)} Tambah</button>` : ''}</h3>
+      <div class="lab"><span>Tarikh Siap</span><b>${fd(p.tarikh_siap)}</b></div></div></div>` : ''}
+    <div class="card"><h3>${ic('file', 22, 1.8)} Dokumen Permohonan</h3>
+     <p class="muted" style="margin:0 0 10px;font-size:13px">Muat turun maklumat lengkap permohonan ini terus ke peranti anda (tidak perlu log masuk Google).</p>
+     ${p.boleh.dokumen ? expBtns('data-act="expApp"') : '<p class="muted" style="margin:0">Tiada kebenaran.</p>'}
+     ${S.me.peranan === 'super_admin' && p.pautan.folder ? `<a class="btn sm" style="margin-top:10px" href="${esc(p.pautan.folder)}" target="_blank" rel="noopener">${ic('folder', 16)} Folder Drive (Admin)</a>` : ''}</div>
+    ${lampiranCard(p)}
+    <div class="card"><h3>${ic('pin', 22, 1.8)} Lawatan Tapak<span class="spacer"></span>${p.boleh.lawatan ? `<button class="btn sm no-print" data-act="mdVisit" data-id="${p.id}">${ic('plusSq', 15)} Tambah</button>` : ''}</h3>
      ${p.lawatan.length ? p.lawatan.map(v => visitItem({ ...v, gambar: p.gambar.filter(g => g.visit_id === v.id) }, false, p.boleh)).join('') : emptyBox('Belum ada lawatan tapak', 'pin')}</div>
    </div>
   </div>`;
 }
-function visitItem(v, showApp, boleh = { pantau: true, edit: S.me.peranan !== 'monitoring_officer' }) {
+function visitItem(v, showApp, boleh = { lawatan: B_('lawatan'), edit: B_('edit') }) {
   return `<div style="padding:12px 0;border-bottom:1px dashed var(--line)">
    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><div>${showApp ? `<a href="#/permohonan/${v.permohonan_id}" style="font-weight:700;color:var(--blue)">${esc(v.nama)}</a><br><small class="muted">${esc(v.rujukan)} · ${esc(v.dun || '-')}${v.kampung ? ' · ' + esc(v.kampung) : ''}</small><br>` : ''}<b>${fd(v.tarikh)}</b> · <span class="muted">${esc(v.pegawai)}</span>${v.kemajuan != null ? ` · <b>${v.kemajuan}%</b>` : ''}</div>
-    <div style="display:flex;gap:6px;align-items:center">${ssTag(v.status_susulan)}${boleh.pantau ? `<button class="icon-btn no-print" title="Kemaskini susulan" data-act="mdFollow" data-id="${v.id}" data-ss="${esc(v.status_susulan)}" data-t="${esc(v.tindakan || '')}">${ic('edit', 16)}</button>` : ''}${boleh.edit ? `<button class="icon-btn no-print" title="Padam" data-act="delVisit" data-id="${v.id}">${ic('trash', 16)}</button>` : ''}</div></div>
+    <div style="display:flex;gap:6px;align-items:center">${ssTag(v.status_susulan)}${boleh.lawatan ? `<button class="icon-btn no-print" title="Kemaskini susulan" data-act="mdFollow" data-id="${v.id}" data-ss="${esc(v.status_susulan)}" data-t="${esc(v.tindakan || '')}">${ic('edit', 16)}</button>` : ''}${boleh.edit ? `<button class="icon-btn no-print" title="Padam" data-act="delVisit" data-id="${v.id}">${ic('trash', 16)}</button>` : ''}</div></div>
    <div style="margin-top:6px;font-size:13.5px"><b>Laporan Lawatan:</b> ${esc(v.laporan)}</div>
    ${v.isu ? `<div style="font-size:13.5px;color:#9a3412"><b>Isu:</b> ${esc(v.isu)}</div>` : ''}
    ${v.tindakan ? `<div style="font-size:13.5px"><b>Tindakan:</b> ${esc(v.tindakan)}</div>` : ''}
    ${v.gambar && v.gambar.length ? `<div class="gallery" style="margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(80px,1fr))">${v.gambar.map(g => `<figure data-act="lb" data-gid="${g.id}" data-cap="Lawatan ${fd(v.tarikh)}"><img data-gid="${g.id}" alt=""></figure>`).join('')}</div>` : ''}</div>`;
 }
 function mdStatus() {
-  const p = cur, M = S.meta, adm = can.lulus();
+  const p = cur, M = S.meta, adm = !!p.boleh.lulus;
   const boleh = [...new Set([p.status, ...M.status_boleh])].filter(s => M.status.includes(s)).sort((a, b) => M.status.indexOf(a) - M.status.indexOf(b));
   const locked = !adm && !M.status_boleh.includes(p.status);
   openModal('Tukar Status Permohonan', `<form data-form="status"><p style="margin:0 0 14px"><b>${esc(p.nama)}</b> · ${esc(p.rujukan)}<br><small class="muted">Status semasa: ${tag(p.status)}</small></p>
-  ${locked ? `<div class="info-box">Permohonan ini telah diputuskan. Hanya Admin boleh menukar statusnya. Anda masih boleh menambah catatan.</div>` : ''}
+  ${locked ? `<div class="info-box">Permohonan ini telah diputuskan. Hanya pengguna yang mempunyai kebenaran kelulusan boleh menukar statusnya. Anda masih boleh menambah catatan.</div>` : ''}
   <div class="form-grid">
    <div class="fld"><label>Status Baharu <span class="req">*</span></label><select name="status" data-change="stF" ${locked ? 'disabled' : ''}>${opt(boleh, p.status)}</select>${locked ? `<input type="hidden" name="status" value="${esc(p.status)}">` : ''}</div>
    <div class="fld"><label>Tarikh</label><input type="date" name="tarikh" value="${todayIso()}" max="${todayIso()}"></div>
    <div class="fld"><label>Bil. Mesyuarat FGD</label><input name="bil_fgd" value="${esc(p.bil_fgd || '')}" list="dlFgd" maxlength="60" placeholder="cth: Bil. 1/2027">${dl('dlFgd', M.cadangan.bil_fgd)}</div>
    <div class="fld"><label>Catatan (direkod dalam sejarah)</label><input name="catatan" maxlength="500" placeholder="cth: Disyorkan selepas lawatan tapak"></div>
-   ${adm ? `<div class="form-sec" id="lulusSec">${ic('check', 18)} Kelulusan & Pelaksanaan (Admin)</div>
+   ${adm ? `<div class="form-sec" id="lulusSec">${ic('check', 18)} Kelulusan & Pelaksanaan</div>
    <div class="fld full"><label>Tarikh Lulus</label><input type="date" name="tarikh_lulus" value="${esc(p.tarikh_lulus || '')}"></div>
-   <div class="fld full"><label>Kontraktor</label><input name="kontraktor" value="${esc(p.kontraktor || '')}" list="dlKon" maxlength="200">${dl('dlKon', M.cadangan.kontraktor)}</div>
    <div class="fld"><label>Tarikh Mula Kerja</label><input type="date" name="tarikh_mula" value="${esc(p.tarikh_mula || '')}"></div>
    <div class="fld"><label>Tarikh Jangka Siap</label><input type="date" name="tarikh_jangka_siap" value="${esc(p.tarikh_jangka_siap || '')}"></div>
    <div class="fld"><label>Tarikh Siap</label><input type="date" name="tarikh_siap" value="${esc(p.tarikh_siap || '')}"></div>
-   <div class="fld full"><label>Catatan Admin</label><textarea name="catatan_admin" maxlength="4000">${esc(p.catatan_admin || '')}</textarea></div>` : `<div class="fld full"><div class="hint">Keputusan kelulusan dan kontraktor diisi oleh Admin PPRS.</div></div>`}
+   <div class="fld full"><label>Catatan Admin</label><textarea name="catatan_admin" maxlength="4000">${esc(p.catatan_admin || '')}</textarea></div>` : `<div class="fld full"><div class="hint">Keputusan kelulusan diisi oleh Admin.</div></div>`}
   </div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('save', 18)} Simpan</button></div></form>`, adm);
 }
 function mdUpdate() {
   const p = cur;
-  openModal('Kemaskini Kemajuan Kerja', `<form data-form="progress"><p style="margin:0 0 14px"><b>${esc(p.nama)}</b> · ${esc(p.rujukan)}<br><small class="muted">Kemajuan semasa: ${p.kemajuan || 0}%${p.kontraktor ? ' · Kontraktor: ' + esc(p.kontraktor) : ''}</small></p>
+  openModal('Kemaskini Kemajuan Kerja', `<form data-form="progress"><p style="margin:0 0 14px"><b>${esc(p.nama)}</b> · ${esc(p.rujukan)}<br><small class="muted">Kemajuan semasa: ${p.kemajuan || 0}%</small></p>
   <div class="form-grid">
    <div class="fld full"><label>Kemajuan Kerja (%): <b id="kv">${p.kemajuan || 0}</b>%</label><input class="range" type="range" data-input="rng" min="0" max="100" value="${p.kemajuan || 0}"><input type="number" name="kemajuan" data-input="kn" min="0" max="100" value="${p.kemajuan || 0}" required style="margin-top:8px"><div class="hint">0 → 1% menukar status kepada "Dalam Pelaksanaan"; 100% menukar status kepada "Siap".</div></div>
    <div class="fld"><label>Tarikh Kemaskini</label><input type="date" name="tarikh" value="${todayIso()}" max="${todayIso()}" required></div>
@@ -1014,7 +1157,7 @@ async function mdVisit(pid) {
   openModal('Laporan Lawatan Tapak', `<form data-form="visit"><div class="form-grid">
    <div class="fld full"><label>Permohonan <span class="req">*</span></label><select name="permohonan_id" required>${cp ? `<option value="${cp.id}">${esc(cp.nama)} (${esc(cp.rujukan)})</option>` : '<option value="">— Pilih Permohonan —</option>' + P.map(p => `<option value="${p.id}">${esc(p.nama)} – ${esc(p.kampung || p.dun || '')} (${esc(p.rujukan)})</option>`).join('')}</select></div>
    <div class="fld"><label>Tarikh Lawatan <span class="req">*</span></label><input type="date" name="tarikh" value="${todayIso()}" max="${todayIso()}" required></div>
-   <div class="fld"><label>Pegawai <span class="req">*</span></label><input name="pegawai" value="${esc(S.me.nama)}" required maxlength="120"></div>
+   <div class="fld"><label>Pegawai <span class="req">*</span></label><select name="pegawai" required>${opt(JAWATAN(), S.me.peranan === 'super_admin' ? 'Pegawai' : S.me.peranan_label)}</select></div>
    <div class="fld"><label>Kemajuan Kerja Diperhatikan (%)</label><input type="number" name="kemajuan" min="0" max="100" value="${cp && S.meta.status_lulus.includes(cp.status) ? (cp.kemajuan || 0) : ''}" placeholder="Hanya bagi permohonan diluluskan"></div>
    <div class="fld"><label>Status Susulan</label><select name="status_susulan">${opt(S.meta.status_susulan, 'Belum Diambil')}</select></div>
    <div class="fld full"><label>Laporan Lawatan <span class="req">*</span></label><textarea name="laporan" required placeholder="Keadaan rumah, struktur, keperluan pembaikan / kualiti kerja..."></textarea></div>
@@ -1034,7 +1177,7 @@ async function pgPemantauan(sub, b, post) {
   if (sub === 'dun') {
     const d = await call('apiDashboard', fo(['dun', 'tahun', 'jenis', 'kategori']));
     post.push(() => mkChart('cDun', { type: 'bar', data: { labels: d.byDun.map(x => x.dun), datasets: [['Dalam Proses', 'proses', '#f59e0b'], ['Diluluskan', 'diluluskan', '#16a34a'], ['Dalam Pelaksanaan', 'pelaksanaan', '#0891b2'], ['Siap', 'siap', '#0f5c4d'], ['Ditolak', 'tolak', '#dc2626']].map(([l, k, c]) => ({ label: l, data: d.byDun.map(x => x[k]), backgroundColor: c, borderRadius: 4 })) }, options: { maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'bottom' } } } }));
-    return head('Pemantauan Permohonan', 'Statistik permohonan dan kelulusan mengikut DUN') + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
+    return head('Pemantauan Permohonan', 'Statistik permohonan dan kelulusan mengikut DUN', can.laporan() ? expBtns('data-act="exp" data-k="dun"') : '') + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
       `<div class="state-sec"><div class="state-head"><h3>${ic('map', 20)} DAERAH KUALA PILAH</h3><div class="mini"><span><b>${d.kpi.jumlah}</b>Permohonan</span><span><b style="color:#fdba74">${d.kpi.proses}</b>Proses</span><span><b style="color:#86efac">${d.kpi.lulus}</b>Lulus</span><span><b style="color:#7dd3fc">${d.kpi.siap}</b>Siap</span></div></div>
       <div class="state-body"><div class="chart-box sm" style="margin-bottom:16px"><canvas id="cDun"></canvas></div><div class="dcards">${d.byDun.map(x => `<div class="dcard" data-act="toDun" data-d="${esc(x.dun)}"><h4>${esc(x.dun)}<span class="muted" style="font-weight:600">${x.jumlah} permohonan</span></h4>
        <div class="sts"><span style="background:#fff1d6;color:#8a5a00">${x.proses} proses</span><span style="background:#efe8fd;color:#5b33b5">${x.fgd} FGD</span><span style="background:#e3f5ec;color:#11734b">${x.lulus} lulus</span><span style="background:#fdecea;color:#b42318">${x.tolak} ditolak</span></div>
@@ -1045,7 +1188,7 @@ async function pgPemantauan(sub, b, post) {
   const amb = S.meta.ambang;
   if (sub === 'proses') {
     const R = P.filter(p => S.meta.status_proses.includes(p.status)).sort((a, b) => b.hari_proses - a.hari_proses);
-    return head('Aliran Proses Permohonan', `Permohonan yang belum diputuskan, disusun mengikut tempoh menunggu · ambang ${amb} hari`, `<button class="btn no-print" data-act="exp" data-k="fgd" data-fmt="xlsx">${ic('excel', 18)} Senarai FGD (Excel)</button>`) + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
+    return head('Aliran Proses Permohonan', `Permohonan yang belum diputuskan, disusun mengikut tempoh menunggu · ambang ${amb} hari`, can.laporan() ? expBtns('data-act="exp" data-k="proses"') : '') + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
       `<div class="grid kpis">${S.meta.status_proses.map(s => `<div class="card" style="cursor:pointer;border-top:4px solid ${STC[s]}" data-act="kpi" data-st="${esc(s)}"><small class="muted">${esc(s)}</small><div style="font-size:28px;font-weight:800">${P.filter(p => p.status === s).length}</div></div>`).join('')}${big(`Menunggu > ${amb} hari`, R.filter(p => p.hari_proses > amb).length, 'var(--red)')}</div>
       <div class="card" style="margin-top:18px"><div class="tbl-wrap" style="max-height:640px"><table class="tbl"><thead><tr><th>Pemohon</th><th>DUN</th><th>Jenis</th><th>e-Kasih</th><th>Tarikh Mohon</th><th class="num">Hari</th><th>Bil. FGD</th><th>Status</th></tr></thead><tbody>
       ${R.map(p => `<tr class="click" data-act="open" data-id="${p.id}"><td class="nm">${esc(p.nama)} ${amaranHtml(p)}<br><small class="muted">${esc(p.rujukan)}</small></td><td>${esc(p.dun || '-')}</td><td>${esc(p.jenis_bantuan)}</td><td>${esc(p.kategori || '-')}</td><td>${fd(p.tarikh_permohonan)}</td><td class="num"><b style="color:${p.hari_proses > amb ? 'var(--red)' : 'inherit'}">${p.hari_proses}</b></td><td>${esc(p.bil_fgd || '-')}</td><td>${tag(p.status)}</td></tr>`).join('') || `<tr><td colspan="8">${emptyBox('Tiada permohonan dalam proses', 'check')}</td></tr>`}</tbody></table></div></div>`;
@@ -1053,14 +1196,14 @@ async function pgPemantauan(sub, b, post) {
   if (sub === 'pelaksanaan') {
     const R = P.filter(p => S.meta.status_lulus.includes(p.status)).sort((a, b) => (b.lewat - a.lewat) || ((a.kemajuan || 0) - (b.kemajuan || 0)));
     const upcoming = R.filter(p => p.status === 'Dalam Pelaksanaan' && p.tarikh_jangka_siap).map(p => Math.ceil((Date.parse(p.tarikh_jangka_siap) - Date.now()) / DAY)).filter(x => x >= 0 && x <= 30).length;
-    return head('Pelaksanaan Kerja', `Permohonan diluluskan: kemajuan kerja, jadual dan kontraktor · ${esc(scopeLabel())}`, `<button class="btn no-print" data-act="exp" data-k="pelaksanaan" data-fmt="xlsx">${ic('excel', 18)} Excel</button>`) + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
+    return head('Pelaksanaan Kerja', `Permohonan diluluskan: kemajuan kerja dan jadual · ${esc(scopeLabel())}`, can.laporan() ? expBtns('data-act="exp" data-k="pelaksanaan"') : '') + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
       `<div class="grid kpis">${big('Diluluskan (belum mula)', R.filter(p => p.status === 'Diluluskan').length, 'var(--green)')}${big('Dalam Pelaksanaan', R.filter(p => p.status === 'Dalam Pelaksanaan').length, '#0891b2')}${big('Jangka Siap ≤ 30 Hari', upcoming, 'var(--orange)')}${big('Lewat Jadual', R.filter(p => p.lewat).length, 'var(--red)')}</div>
-      <div class="card" style="margin-top:18px"><div class="tbl-wrap" style="max-height:640px"><table class="tbl"><thead><tr><th>Pemohon</th><th>DUN</th><th>Jenis</th><th>Kontraktor</th><th>Jangka Siap</th><th>Kemajuan</th><th>Status</th></tr></thead><tbody>
-      ${R.map(p => `<tr class="click" data-act="open" data-id="${p.id}"><td class="nm">${esc(p.nama)}<br><small class="muted">${esc(p.rujukan)}</small></td><td>${esc(p.dun || '-')}</td><td>${esc(p.jenis_bantuan)}</td><td>${esc(p.kontraktor || '-')}</td><td style="white-space:nowrap">${fd(p.tarikh_jangka_siap)}${p.lewat ? `<br><small style="color:var(--red);font-weight:700">lewat ${p.hari_lewat} hari</small>` : ''}</td><td class="pcell"><b>${p.kemajuan || 0}%</b>${pbar(p.kemajuan || 0)}</td><td>${tag(p.status)}</td></tr>`).join('') || `<tr><td colspan="7">${emptyBox('Tiada permohonan diluluskan')}</td></tr>`}</tbody></table></div></div>`;
+      <div class="card" style="margin-top:18px"><div class="tbl-wrap" style="max-height:640px"><table class="tbl"><thead><tr><th>Pemohon</th><th>DUN</th><th>Jenis</th><th>Jangka Siap</th><th>Kemajuan</th><th>Status</th></tr></thead><tbody>
+      ${R.map(p => `<tr class="click" data-act="open" data-id="${p.id}"><td class="nm">${esc(p.nama)}<br><small class="muted">${esc(p.rujukan)}</small></td><td>${esc(p.dun || '-')}</td><td>${esc(p.jenis_bantuan)}</td><td style="white-space:nowrap">${fd(p.tarikh_jangka_siap)}${p.lewat ? `<br><small style="color:var(--red);font-weight:700">lewat ${p.hari_lewat} hari</small>` : ''}</td><td class="pcell"><b>${p.kemajuan || 0}%</b>${pbar(p.kemajuan || 0)}</td><td>${tag(p.status)}</td></tr>`).join('') || `<tr><td colspan="6">${emptyBox('Tiada permohonan diluluskan')}</td></tr>`}</tbody></table></div></div>`;
   }
   // amaran
   const A2 = P.filter(p => p.amaran.length);
-  return head('Amaran & Semakan Data', `${A2.length} permohonan memerlukan perhatian: No. KP berganda / tidak sah, menunggu melebihi ${amb} hari, pelaksanaan lewat`, `<button class="btn no-print" data-act="exp" data-k="amaran" data-fmt="pdf">${ic('download', 18)} PDF</button>`) + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
+  return head('Amaran & Semakan Data', `${A2.length} permohonan memerlukan perhatian: No. KP berganda / tidak sah, menunggu melebihi ${amb} hari, pelaksanaan lewat`, can.laporan() ? expBtns('data-act="exp" data-k="amaran"') : '') + tabs + filterBar(['dun', 'tahun', 'jenis', 'kategori']) +
     (A2.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))">${A2.map(p => `<div class="card late-card"><div style="display:flex;justify-content:space-between;gap:10px"><div><b style="font-size:15px">${esc(p.nama)}</b><br><small class="muted">${esc(p.rujukan)} · ${esc(p.no_kp)} · ${esc(p.dun || '-')}</small></div>${tag(p.status)}</div>
       <div style="font-size:13px;display:flex;flex-direction:column;gap:6px;margin-top:12px">${p.amaran.map(m => `<span style="color:#b42318">${ic('alert', 15)} ${esc(m)}</span>`).join('')}</div>
       <div style="display:flex;gap:8px;margin-top:14px" class="no-print"><button class="btn primary sm" data-act="open" data-id="${p.id}">Butiran</button></div></div>`).join('')}</div>` : `<div class="card">${emptyBox('Tiada amaran.', 'check')}</div>`);
@@ -1071,7 +1214,7 @@ async function pgLawatan() {
   const V = await call('apiVisits', { dun: F.dun, status_susulan: UI.vf });
   const m30 = V.filter(v => Date.now() - Date.parse(v.tarikh) < 30 * DAY).length;
   const belum = V.filter(v => v.status_susulan !== 'Selesai' && v.isu).length;
-  return `<div class="page-head"><div><h2>Lawatan Tapak</h2><p>Rekod lawatan ke rumah pemohon, isu dan status susulan · ${esc(scopeLabel())}</p></div>${S.me.peranan ? `<button class="btn primary" data-act="mdVisit">${ic('plusSq', 18)} Laporan Lawatan Baharu</button>` : ''}</div>
+  return `<div class="page-head"><div><h2>Lawatan Tapak</h2><p>Rekod lawatan ke rumah pemohon, isu dan status susulan · ${esc(scopeLabel())}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">${can.laporan() ? expBtns('data-act="exp" data-k="lawatan"') : ''}${can.lawatan() ? `<button class="btn primary" data-act="mdVisit">${ic('plusSq', 18)} Laporan Lawatan Baharu</button>` : ''}</div></div>
   ${filterBar(['dun'], `<select data-change="vf">${opt(S.meta.status_susulan, UI.vf, 'Semua Status Susulan')}</select>`)}
   <div class="grid kpis"><div class="card"><small class="muted">Jumlah Lawatan</small><div style="font-size:28px;font-weight:800">${V.length}</div></div><div class="card"><small class="muted">Lawatan 30 Hari Lepas</small><div style="font-size:28px;font-weight:800;color:var(--blue)">${m30}</div></div><div class="card"><small class="muted">Rumah Dilawati</small><div style="font-size:28px;font-weight:800;color:var(--green)">${new Set(V.map(v => v.permohonan_id)).size}</div></div><div class="card"><small class="muted">Isu Belum Selesai</small><div style="font-size:28px;font-weight:800;color:var(--red)">${belum}</div></div></div>
   <div class="card" style="margin-top:18px"><h3>${ic('pin', 22, 1.8)} Rekod Lawatan Tapak</h3>${V.length ? V.map(v => visitItem(v, true)).join('') : emptyBox('Tiada rekod lawatan', 'pin')}</div>`;
@@ -1079,15 +1222,15 @@ async function pgLawatan() {
 
 /* =================== LAPORAN =================== */
 const REPS = [['dun', 'Mengikut DUN', 'Ringkasan status setiap DUN', 'map'], ['status', 'Mengikut Status', 'Senarai pemohon bagi setiap status', 'list'], ['fgd', 'Mesyuarat FGD', 'Senarai pemohon untuk dibentang di FGD', 'users'], ['kelulusan', 'Kelulusan', 'Senarai permohonan diluluskan', 'check'],
-  ['pelaksanaan', 'Pelaksanaan Kerja', 'Kemajuan kerja & kontraktor', 'hammer'], ['bulanan', 'Laporan Bulanan', 'Permohonan, status & lawatan sebulan', 'cal'], ['tahunan', 'Laporan Tahunan', 'Prestasi bagi tahun dipilih', 'bars'], ['amaran', 'Amaran & Semakan', 'KP berganda, menunggu lama, lewat', 'alert']];
+  ['pelaksanaan', 'Pelaksanaan Kerja', 'Kemajuan kerja & jadual', 'hammer'], ['bulanan', 'Laporan Bulanan', 'Permohonan, status & lawatan sebulan', 'cal'], ['tahunan', 'Laporan Tahunan', 'Prestasi bagi tahun dipilih', 'bars'], ['amaran', 'Amaran & Semakan', 'KP berganda, menunggu lama, lewat', 'alert'], ['proses', 'Aliran Proses', 'Permohonan dalam proses & tempoh menunggu', 'clock'], ['lawatan', 'Lawatan Tapak', 'Rekod lawatan, isu & susulan', 'pin']];
 async function pgLaporan() {
   const t = UI.rep, rf = UI.repF, M = S.meta;
   const q = { dun: rf.dun, jenis: rf.jenis, tahun: ['tahunan', 'bulanan'].includes(t) ? (t === 'tahunan' ? rf.tahunT : '') : rf.tahun, status: ['status', 'fgd'].includes(t) ? rf.status : '', bil_fgd: t === 'fgd' ? rf.bil_fgd : '', bulan: t === 'bulanan' ? rf.bulan : '' };
   const r = S.lastRep = await call('apiReport', t, q);
   const yrs = [...new Set([new Date().getFullYear(), ...M.tahun])].sort((a, b) => b - a);
   const fmt = (h, v) => typeof v === 'number' ? (/RM/.test(h) ? v.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString('en-MY')) : esc(v);
-  return `<div class="page-head no-print"><div><h2>Modul Laporan</h2><p>Jana laporan PPRS dan eksport ke PDF atau Excel</p></div>
-   <div style="display:flex;gap:8px"><button class="btn" data-act="expRep" data-fmt="xlsx">${ic('excel', 18)} Eksport Excel</button><button class="btn primary" data-act="expRep" data-fmt="pdf">${ic('download', 18)} Eksport PDF</button></div></div>
+  return `<div class="page-head no-print"><div><h2>Modul Laporan</h2><p>Jana laporan PPRS dan eksport ke Word, PDF atau Excel</p></div>
+   ${expBtns('data-act="expRep"')}</div>
   <div class="rep-grid no-print">${REPS.map(([k, l, d, i]) => `<div class="rep-card ${t === k ? 'on' : ''}" data-act="rep" data-k="${k}"><span style="color:var(--blue)">${ic(i, 24, 1.8)}</span><div><b>${l}</b><small>${d}</small></div></div>`).join('')}</div>
   <div class="filterbar no-print"><span class="lbl">${ic('filter', 16)} Parameter</span>
    ${M.dun.length > 1 ? `<select data-change="rf" name="dun">${opt(M.dun, rf.dun, 'Semua DUN')}</select>` : ''}
@@ -1107,7 +1250,9 @@ async function pgLaporan() {
 
 /* =================== PENGURUSAN PENGGUNA =================== */
 let usersCache = [], appsCache = [];
-const ROLE_DESC = { super_admin: 'Akses penuh, pengguna & tetapan', state_admin: 'Semua permohonan & keputusan kelulusan', district_officer: 'Daftar, edit & syor permohonan (ikut DUN)', monitoring_officer: 'Lihat, lawatan tapak & gambar (ikut DUN)' };
+const ROLE_DESC = { super_admin: 'Akses penuh & tetapkan had capaian', state_admin: 'Ikut had capaian di Tetapan', district_officer: 'Ikut had capaian (ikut DUN)', monitoring_officer: 'Ikut had capaian (ikut DUN)' };
+const ROLE_ORDER = { super_admin: 0, state_admin: 1, district_officer: 2, monitoring_officer: 3 };
+const rolesBoleh = () => Object.entries(S.meta.peranan).filter(([k]) => S.me.peranan === 'super_admin' || ROLE_ORDER[k] > ROLE_ORDER[S.me.peranan]);
 async function pgPengguna() {
   if (!can.users()) return `<div class="card">${emptyBox('Akses terhad kepada Admin.', 'lock')}</div>`;
   [usersCache, appsCache] = await Promise.all([call('apiUsers'), call('apiApplications')]);
@@ -1121,13 +1266,13 @@ async function pgPengguna() {
    ${done.length ? `<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">Permohonan yang telah diproses (${done.length})</summary>${done.map(appRow).join('')}</details>` : ''}</div>
   <div class="grid kpis">${Object.keys(ROLE_DESC).map(k => `<div class="card"><span class="role-b r-${k}">${esc(S.meta.peranan[k])}</span><div style="font-size:26px;font-weight:800;margin-top:6px">${cnt(k)}</div><small class="muted">${ROLE_DESC[k]}</small></div>`).join('')}</div>
   <div class="card" style="margin-top:18px"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nama</th><th>ID Pengguna</th><th>Peranan</th><th>DUN</th><th>Hubungan</th><th>Log Masuk Terakhir</th><th>Status</th><th></th></tr></thead><tbody>
-  ${usersCache.map(u => `<tr><td class="nm">${esc(u.nama)}${u.id === S.me.id ? ' <small class="muted">(anda)</small>' : ''}</td><td>${esc(u.username)}</td><td><span class="role-b r-${u.peranan}">${esc(u.peranan_label)}</span></td><td>${['super_admin', 'state_admin'].includes(u.peranan) || !u.dun ? 'Semua' : esc(u.dun)}</td><td><small>${esc(u.emel || '-')}<br>${esc(u.telefon || '')}</small></td><td>${u.log_masuk_terakhir ? fdt(u.log_masuk_terakhir) : '<span class="muted">Belum pernah</span>'}</td><td>${u.aktif ? '<span class="tag ss-Selesai">Aktif</span>' : '<span class="tag ss-Belum">Tidak Aktif</span>'}${u.tukar_kata_laluan ? '<br><small class="muted">Perlu tukar kata laluan</small>' : ''}</td>
+  ${usersCache.map(u => `<tr><td class="nm">${esc(u.nama)}${u.id === S.me.id ? ' <small class="muted">(anda)</small>' : ''}</td><td>${esc(u.username)}</td><td><span class="role-b r-${u.peranan}">${esc(u.peranan_label)}</span></td><td>${u.peranan === 'super_admin' || !u.dun ? 'Semua' : esc(u.dun)}</td><td><small>${esc(u.emel || '-')}<br>${esc(u.telefon || '')}</small></td><td>${u.log_masuk_terakhir ? fdt(u.log_masuk_terakhir) : '<span class="muted">Belum pernah</span>'}</td><td>${u.aktif ? '<span class="tag ss-Selesai">Aktif</span>' : '<span class="tag ss-Belum">Tidak Aktif</span>'}${u.tukar_kata_laluan ? '<br><small class="muted">Perlu tukar kata laluan</small>' : ''}</td>
    <td style="white-space:nowrap"><button class="icon-btn" title="Edit" data-act="mdUser" data-id="${u.id}">${ic('edit', 17)}</button>${u.id !== S.me.id ? `<button class="icon-btn" title="Set semula kata laluan" data-act="mdReset" data-id="${u.id}">${ic('key', 17)}</button><button class="icon-btn" title="Padam" data-act="delUser" data-id="${u.id}">${ic('trash', 17)}</button>` : ''}</td></tr>`).join('')}
   </tbody></table></div></div>`;
 }
 function mdUser(id) {
   const u = id ? usersCache.find(x => x.id === +id) : { username: '', nama: '', emel: '', telefon: '', peranan: 'district_officer', dun: '', aktif: true };
-  const roles = Object.entries(S.meta.peranan).filter(([k]) => S.me.peranan === 'super_admin' || ['district_officer', 'monitoring_officer'].includes(k) || (u.id === S.me.id && k === u.peranan));
+  const roles = rolesBoleh().concat(u.id === S.me.id ? Object.entries(S.meta.peranan).filter(([k]) => k === u.peranan) : []).filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i);
   const cd = String(u.dun || '').split(',').map(x => x.trim()).filter(Boolean);
   openModal(id ? 'Kemaskini Pengguna' : 'Tambah Pengguna Baharu', `<form data-form="user" data-id="${id || ''}"><div class="form-grid">
    <div class="fld"><label>Nama Penuh <span class="req">*</span></label><input name="nama" value="${esc(u.nama)}" required maxlength="120"></div>
@@ -1142,15 +1287,15 @@ function mdUser(id) {
 }
 function mdApprove(id) {
   const a = appsCache.find(x => x.id === +id); if (!a) return;
-  const roles = Object.entries(S.meta.peranan).filter(([k]) => S.me.peranan === 'super_admin' || ['district_officer', 'monitoring_officer'].includes(k));
+  const roles = rolesBoleh().filter(([k]) => k !== 'super_admin');
   const cd = String(a.dun || '').split(',').map(x => x.trim()).filter(Boolean);
   openModal('Lulus Permohonan Akaun', `<form data-form="approve" data-id="${a.id}"><div class="info-box"><b>${esc(a.nama)}</b> (${esc(a.username)}) · ${esc(a.jawatan || '-')}<br>${esc(a.emel)} · ${esc(a.telefon)}<br>DUN dimohon: ${esc(a.dun || 'Semua')}</div>
    <p class="muted" style="font-size:13px;margin:0 0 10px">Tetapkan peranan dan DUN. Akaun aktif serta-merta dan pemohon log masuk dengan ID serta kata laluan yang dipilihnya semasa memohon.</p>
-   <div class="form-grid"><div class="fld full"><label>Peranan <span class="req">*</span></label><select name="peranan" data-change="aRole">${opt(roles, 'district_officer')}</select></div>
+   <div class="form-grid"><div class="fld full"><label>Peranan <span class="req">*</span></label><select name="peranan" data-change="aRole">${opt(roles, (roles.find(([, l]) => l === a.jawatan) || ['district_officer'])[0])}</select></div>
    <div class="fld full" id="aDun"><label>DUN yang boleh diakses</label><div class="chk-grid">${S.meta.semua_dun.map(d => `<label><input type="checkbox" name="dun" value="${esc(d)}" ${cd.includes(d) ? 'checked' : ''}> ${esc(d)}</label>`).join('')}</div><div class="hint">Tiada yang ditanda = semua DUN.</div></div></div>
    <div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('check', 18)} Lulus & Aktifkan Akaun</button></div></form>`);
 }
-function userRole() { const f = $('form[data-form="user"]'); if (!f) return; $('#uDun').style.display = ['district_officer', 'monitoring_officer'].includes(f.peranan.value) ? '' : 'none'; }
+function userRole() { const f = $('form[data-form="user"]'); if (!f) return; $('#uDun').style.display = f.peranan.value !== 'super_admin' ? '' : 'none'; }
 
 /* =================== TETAPAN =================== */
 async function pgTetapan() {
@@ -1174,6 +1319,12 @@ async function pgTetapan() {
     <h4 style="margin:22px 0 4px">Nama Peranan</h4><p class="muted" style="font-size:12.5px;margin:0 0 6px">Tukar nama yang dipaparkan bagi setiap peranan. Kebenaran tidak berubah. Biarkan kosong untuk guna nama asal.</p>
     <div class="form-grid">${Object.keys(S.meta.peranan).map(k => `<div class="fld"><label>${esc(S.meta.peranan_asal[k])}</label><input name="nama_peranan_${k}" maxlength="40" value="${esc(S.meta.peranan[k])}"></div>`).join('')}</div>
     <div class="form-actions"><button class="btn primary">${ic('save', 18)} Simpan</button></div></form>
+   <form class="card" data-form="perms" style="grid-column:1/-1"><h3>${ic('shield', 22, 1.8)} Had Capaian Peranan</h3>
+    <p class="muted" style="margin:0 0 12px;font-size:13px">Tandakan perkara yang boleh dibuat oleh setiap peranan. ${esc(S.meta.peranan.super_admin)} sentiasa mempunyai akses penuh. Pengguna tanpa "semua DUN" hanya nampak permohonan dalam DUN yang ditetapkan pada akaunnya.</p>
+    <div class="tbl-wrap"><table class="tbl perm-tbl"><thead><tr><th>Kebenaran</th>${['super_admin', 'state_admin', 'district_officer', 'monitoring_officer'].map(r => `<th class="c">${esc(S.meta.peranan[r])}</th>`).join('')}</tr></thead><tbody>
+    ${(S.meta.senarai_kebenaran || []).map(([k, l]) => `<tr><td>${esc(l)}</td><td class="c"><input type="checkbox" checked disabled></td>${['state_admin', 'district_officer', 'monitoring_officer'].map(r => `<td class="c"><input type="checkbox" name="kb_${r}_${k}" value="1" ${S.meta.kebenaran && S.meta.kebenaran[r] && S.meta.kebenaran[r][k] ? 'checked' : ''}></td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <div class="form-actions"><button class="btn primary">${ic('save', 18)} Simpan Had Capaian</button></div></form>
    <div class="card"><h3>${ic('file', 22, 1.8)} Pangkalan Data & Fail</h3><p class="muted" style="margin-top:0">Data disimpan dalam Google Sheet milik akaun pentadbir. Gambar dan dokumen setiap pemohon disimpan dalam folder Google Drive masing-masing. Untuk sandaran: buka Google Sheet, kemudian <b>Fail → Buat salinan</b>.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${S.meta.ss_url ? `<a class="btn" href="${esc(S.meta.ss_url)}" target="_blank" rel="noopener">${ic('file', 18)} Buka Google Sheet</a>` : ''}${S.meta.folder_url ? `<a class="btn" href="${esc(S.meta.folder_url)}" target="_blank" rel="noopener">${ic('folder', 18)} Buka Folder Drive</a>` : ''}</div></div>` : ''}
   </div>`;
@@ -1183,7 +1334,7 @@ async function pgTetapan() {
 const A = {
   closeModal, closeLightbox: () => $('#lightbox').classList.remove('show'),
   navToggle: () => document.body.classList.toggle('nav-open'), navClose: () => document.body.classList.remove('nav-open'),
-  logout: async () => { try { await call('apiLogout'); } catch { } setToken(''); S.me = null; stopLive(); renderLogin('', true); },
+  logout: async () => { try { await call('apiLogout'); } catch { } setToken(''); S.me = null; stopLive(); history.replaceState(null, '', location.pathname + location.search + '#/'); renderLogin('', true); },
   open: d => go('#/permohonan/' + d.id),
   print: () => window.print(),
   kpi: d => { F.status = d.st; saveF(); go('#/senarai'); },
@@ -1194,12 +1345,23 @@ const A = {
   pg: d => { S.page = +d.p; $('#listArea').innerHTML = listTable(); },
   notif: (d, el, e) => {
     e.stopPropagation(); const dd = $('#notif'); if (dd.classList.contains('show')) return dd.classList.remove('show');
-    dd.innerHTML = `<div class="dd-h"><span>Amaran (${S.notif.length})</span><a href="#/pemantauan/amaran" style="color:var(--blue);font-weight:600;font-size:13px">Lihat semua</a></div>` + (S.notif.length ? S.notif.slice(0, 40).map(x => `<div class="dd-i" data-act="open" data-id="${x.p.id}"><span style="color:var(--red)">${ic('alert', 20)}</span><div><b style="font-size:13.5px">${esc(x.p.nama)}</b> <small class="muted">${esc(x.p.rujukan)}</small><br><small>${esc(x.m)}</small></div></div>`).join('') : emptyBox('Tiada amaran', 'bell'));
+    dd.innerHTML = `<div class="dd-h"><span>Notifikasi (${S.notif.length})</span><a href="#/pemantauan/amaran" style="color:var(--blue);font-weight:600;font-size:13px">Lihat amaran</a></div>` + (S.notif.length ? S.notif.slice(0, 40).map(x => `<div class="dd-i" data-act="open" data-id="${x.p.id}"><span style="color:${x.t ? '#1a56b8' : 'var(--red)'}">${ic(x.t ? 'flag' : 'alert', 20)}</span><div><b style="font-size:13.5px">${esc(x.p.nama)}</b> <small class="muted">${esc(x.p.rujukan)}</small><br><small>${esc(x.m)}</small></div></div>`).join('') : emptyBox('Tiada notifikasi', 'bell'));
     dd.classList.add('show');
   },
   lb: d => { $('#lbImg').src = PHOTO.get(d.gid) || ''; $('#lbCap').textContent = d.cap || ''; $('#lightbox').classList.add('show'); },
   gal: d => { UI.gal = d.t; render(true); },
   mdStatus, mdUpdate, mdVisit: d => mdVisit(d.id),
+  mdLampiran: () => openModal('Muat Naik Dokumen Tanah', `<form data-form="lampiran"><div class="form-grid">
+    <div class="fld full"><label>Jenis Dokumen <span class="req">*</span></label><select name="jenis">${opt(S.meta.lampiran)}</select></div>
+    ${picker('Fail (ambil gambar atau pilih gambar / PDF)', 1, { name: 'lamp', pdf: 1 })}</div>
+    <div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('upload', 18)} Muat Naik</button></div></form>`),
+  lampBuka: async (d, el) => { busy(el, true); try { const src = await call('apiPhoto', +d.gid); const a = document.createElement('a'); const b = await (await fetch(src)).blob(); a.href = URL.createObjectURL(b); a.download = d.nm.replace(/[^\w\-. ]+/g, '') || 'dokumen'; if (!/\.(pdf|jpe?g|png)$/i.test(a.download)) a.download += b.type === 'application/pdf' ? '.pdf' : '.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } catch (x) { toast(x.message, true); } busy(el, false); },
+  mdSyor: d => { const p = cur, ya = d.st === 'Disyorkan';
+    openModal(ya ? 'Syorkan ke Admin untuk Mesyuarat FGD' : 'Tidak Disyorkan', `<form data-form="syor" data-st="${esc(d.st)}"><p style="margin:0 0 12px"><b>${esc(p.nama)}</b> · ${esc(p.rujukan)}<br><small class="muted">Status semasa: ${tag(p.status)}</small></p>
+     <div class="info-box">${ya ? 'Siasatan selesai. Permohonan akan dihantar kepada Admin untuk dibawa ke Mesyuarat FGD. Selepas ini hanya Admin boleh menukar status.' : 'Permohonan ditanda <b>Tidak Disyorkan</b> dan dimaklumkan kepada Admin untuk keputusan.'}</div>
+     <div class="form-grid"><div class="fld"><label>Tarikh</label><input type="date" name="tarikh" value="${todayIso()}" max="${todayIso()}"></div>
+     <div class="fld full"><label>Ulasan siasatan ${ya ? '' : '<span class="req">*</span>'}</label><textarea name="catatan" maxlength="500" ${ya ? '' : 'required'} placeholder="${ya ? 'cth: Rumah usang, layak dibina baharu' : 'Sebab tidak disyorkan'}"></textarea></div></div>
+     <div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('check', 18)} ${ya ? 'Hantar Syor ke Admin' : 'Simpan'}</button></div></form>`); },
   mdPhoto: () => openModal('Muat Naik Gambar', `<form data-form="photo"><div class="form-grid"><div class="fld"><label>Peringkat</label><select name="peringkat">${opt(S.meta.peringkat, UI.gal !== 'Semua' ? UI.gal : 'Sebelum')}</select></div><div class="fld"><label>Kapsyen</label><input name="kapsyen" maxlength="200" placeholder="pilihan"></div>${picker('Gambar', true)}</div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('upload', 18)} Muat Naik</button></div></form>`),
   delPhoto: async (d, el, e) => { e.stopPropagation(); if (!confirm('Padam gambar ini?')) return; try { await call('apiDeletePhoto', +d.id); toast('Gambar dipadam'); render(true); } catch (x) { toast(x.message, true); } },
   delApp: async () => { const p = cur; if (!confirm(`Padam permohonan "${p.nama}" (${p.rujukan})?\nSemua sejarah, lawatan, gambar dan folder Drive akan turut dipadam.`)) return; try { await call('apiDelete', p.id); toast('Permohonan dipadam'); go('#/senarai'); } catch (x) { toast(x.message, true); } },
@@ -1207,10 +1369,13 @@ const A = {
   delVisit: async d => { if (!confirm('Padam laporan lawatan ini?')) return; try { await call('apiDeleteVisit', +d.id); toast('Laporan lawatan dipadam'); render(true); } catch (x) { toast(x.message, true); } },
   mdFollow: d => openModal('Kemaskini Status Susulan', `<form data-form="follow" data-id="${d.id}"><div class="fld"><label>Status Susulan</label><select name="status_susulan">${opt(S.meta.status_susulan, d.ss)}</select></div><div class="fld" style="margin-top:14px"><label>Tindakan</label><textarea name="tindakan">${esc(d.t)}</textarea></div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('save', 18)} Simpan</button></div></form>`),
   rep: d => { UI.rep = d.k; if (d.k === 'fgd') UI.repF.status = 'Dibawa ke Mesyuarat FGD'; else if (d.k === 'status') UI.repF.status = ''; render(); },
-  exp: (d, el) => doExport(d.k, fo(['dun', 'tahun', 'jenis', 'status']), d.fmt, el),
+  exp: (d, el) => doExport(d.k, Object.assign(fo(['dun', 'tahun', 'jenis', 'status']), d.k === 'lawatan' ? { status_susulan: UI.vf } : {}), d.fmt, el),
+  expApp: async (d, el) => { busy(el, true); try { await exportR(appReport(cur), d.fmt); } catch (x) { toast(x.message, true); } finally { busy(el, false); } },
   expRep: () => { if (S.lastRep) exportByFmt(event); },
   mdUser: d => mdUser(d.id),
   mdReset: d => { const u = usersCache.find(x => x.id === +d.id); openModal('Set Semula Kata Laluan', `<form data-form="reset" data-id="${d.id}"><p>Tetapkan kata laluan sementara untuk <b>${esc(u.nama)}</b> (${esc(u.username)}). Pengguna wajib menukarnya semasa log masuk seterusnya.</p><div class="fld"><label>Kata Laluan Sementara</label><input name="kata_laluan" required minlength="8" autocomplete="off"></div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('key', 18)} Set Semula</button></div></form>`); },
+  ahliAdd: (d, el) => { const f = el.closest('form'); $('#ahliList').insertAdjacentHTML('beforeend', ahliRow()); ahliKira(f); const r = $('#ahliList').lastElementChild; if (r) r.querySelector('input').focus(); },
+  ahliDel: (d, el) => { const f = el.closest('form'); el.closest('[data-ahli]').remove(); ahliKira(f); },
   pickCam: (d, el) => el.closest('[data-pick]').querySelector('.pick-cam').click(),
   pickFile: (d, el) => el.closest('[data-pick]').querySelector('.pick-file').click(),
   pickDel: (d, el) => { const p = el.closest('[data-pick]'), x = p._files.splice(+d.i, 1)[0]; if (x && x._u) URL.revokeObjectURL(x._u); pickDraw(p); },
@@ -1220,14 +1385,14 @@ const A = {
   mdReject: d => { const a = appsCache.find(x => x.id === +d.id); if (!a) return; openModal('Tolak Permohonan Akaun', `<form data-form="reject" data-id="${a.id}"><p>Tolak permohonan <b>${esc(a.nama)}</b> (${esc(a.username)})?</p><div class="fld"><label>Sebab (dipaparkan kepada pemohon semasa cuba log masuk)</label><textarea name="sebab" maxlength="300" placeholder="pilihan"></textarea></div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn danger">${ic('x', 18)} Tolak Permohonan</button></div></form>`); },
   delUser: async d => { const u = usersCache.find(x => x.id === +d.id); if (!confirm(`Padam akaun ${u.nama} (${u.username})?`)) return; try { await call('apiDeleteUser', +d.id); toast('Pengguna dipadam'); render(true); } catch (x) { toast(x.message, true); } },
 };
-function exportByFmt(e) { const el = e && e.target && e.target.closest('[data-fmt]'); const fmt = el ? el.dataset.fmt : 'pdf'; fmt === 'xlsx' ? exportXlsx(S.lastRep) : exportPdf(S.lastRep); }
+function exportByFmt(e) { const el = e && e.target && e.target.closest('[data-fmt]'); exportR(S.lastRep, el ? el.dataset.fmt : 'pdf').catch(x => toast(x.message, true)); }
 document.addEventListener('click', e => {
   if (e.target.id === 'modal') return closeModal();
   if (!e.target.closest('#notif') && !e.target.closest('#bellBtn')) { const n = $('#notif'); if (n) n.classList.remove('show'); }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = A[el.dataset.act]; if (!fn) return;
   if (el.tagName === 'A' || el.tagName === 'BUTTON') e.preventDefault();
-  if (el.dataset.act === 'expRep') { if (S.lastRep) el.dataset.fmt === 'xlsx' ? exportXlsx(S.lastRep) : exportPdf(S.lastRep); return; }
+  if (el.dataset.act === 'expRep') { if (S.lastRep) { busy(el, true); exportR(S.lastRep, el.dataset.fmt).catch(x => toast(x.message, true)).finally(() => busy(el, false)); } return; }
   fn(el.dataset, el, e);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); A.closeLightbox(); } });
@@ -1237,9 +1402,10 @@ const CH = {
   vf: el => { UI.vf = el.value; render(); },
   rf: el => { UI.repF[el.name] = el.value; render(); },
   uRole: () => userRole(),
-  aRole: el => { $('#aDun').style.display = ['district_officer', 'monitoring_officer'].includes(el.value) ? '' : 'none'; },
+  aRole: el => { $('#aDun').style.display = el.value !== 'super_admin' ? '' : 'none'; },
   stF: () => { },
 };
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#ahliList')) ahliKira(e.target.closest('form')); });
 document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el && CH[el.dataset.change]) CH[el.dataset.change](el); });
 let qT;
 const IN = {
@@ -1247,12 +1413,30 @@ const IN = {
   rng: el => { el.form.kemajuan.value = el.value; $('#kv').textContent = el.value; },
   kn: el => { el.form.querySelector('[data-input="rng"]').value = el.value; $('#kv').textContent = el.value; },
   kp: el => { const k = kpInfo(el.value), h = $('#kpInfo'); if (!h) return; h.innerHTML = !el.value ? 'Umur dan jantina dikira daripada No. KP' : k ? `Umur <b>${k.umur}</b> tahun · <b>${k.jantina}</b>${k.umur >= S.meta.umur_warga_emas ? ' · Warga Emas' : ''}` : '<span style="color:var(--red)">No. KP tidak sah (12 digit, contoh 650101-05-1234)</span>'; },
+  ahli: el => ahliKira(el.closest('form')),
   pk: el => { const f = el.form, p = +f.pendapatan.value, n = +f.bil_isi_rumah.value, h = $('#pkInfo'); if (h) h.textContent = f.pendapatan.value !== '' && n > 0 ? 'Pendapatan per kapita: ' + RM(Math.round(p / n * 100) / 100) : ''; },
 };
 document.addEventListener('input', e => { const el = e.target.closest('[data-input]'); if (el && IN[el.dataset.input]) IN[el.dataset.input](el); });
 
 /* =================== BORANG =================== */
 const FM = {
+  lampiran: async f => {
+    const btn = f.querySelector('button:not([type=button])'), L0 = pickFiles(f, 'lamp');
+    if (!L0.length) return toast('Sila pilih sekurang-kurangnya 1 fail.', true);
+    busy(btn, true);
+    try { const L = await readLampiran(L0); await call('apiUploadLampiran', cur.id, formObj(f).jenis, L); toast('Dokumen dimuat naik'); S.pendingRefresh = false; closeModal(); render(true); }
+    catch (e) { toast(e.message, true); busy(btn, false); }
+  },
+  syor: async f => {
+    const o = formObj(f), btn = f.querySelector('button:not([type=button])'); busy(btn, true);
+    try { await call('apiStatus', cur.id, { status: f.dataset.st, tarikh: o.tarikh, catatan: o.catatan }); toast(f.dataset.st === 'Disyorkan' ? 'Syor dihantar kepada Admin' : 'Status dikemas kini'); S.pendingRefresh = false; closeModal(); render(true); }
+    catch (e) { toast(e.message, true); busy(btn, false); }
+  },
+  perms: async f => {
+    const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
+    try { const o = {}; f.querySelectorAll('input[type=checkbox][name]').forEach(x => { if (x.checked) o[x.name] = 1; }); await call('apiSavePerms', o); await loadMeta(); renderNav(); await render(true); toast('Had capaian peranan disimpan'); }
+    catch (e) { toast(e.message, true); busy(btn, false); }
+  },
   apply: async f => {
     const o = formObj(f), btn = f.querySelector('button[type=submit]');
     const err = m => { $('#applyErr').innerHTML = `<div class="err-box">${esc(m)}</div>`; $('#applyErr').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
@@ -1262,7 +1446,7 @@ const FM = {
     delete o.sah; busy(btn, true);
     try {
       await gs('apiApply', o);
-      $('#applyBox').innerHTML = `<div style="color:#137a3a;margin-bottom:10px">${ic('check', 44, 1.8)}</div><h2>Permohonan Dihantar</h2><p>Terima kasih, <b>${esc(o.nama)}</b>. Permohonan anda telah diterima dan sedang menunggu kelulusan Admin PPRS.</p><p>Selepas diluluskan, log masuk dengan ID <b>${esc(o.username)}</b> dan kata laluan yang anda tetapkan tadi.</p><a href="#" class="btn primary" data-act="keLogin" style="margin-top:14px">${ic('lock', 18)} Ke Halaman Log Masuk</a>`;
+      $('#applyBox').innerHTML = `<div style="color:#137a3a;margin-bottom:10px">${ic('check', 44, 1.8)}</div><h2>Permohonan Dihantar</h2><p>Terima kasih, <b>${esc(o.nama)}</b>. Permohonan anda telah diterima dan sedang menunggu kelulusan pentadbir.</p><p>Selepas diluluskan, log masuk dengan ID <b>${esc(o.username)}</b> dan kata laluan yang anda tetapkan tadi.</p><a href="#" class="btn primary" data-act="keLogin" style="margin-top:14px">${ic('lock', 18)} Ke Halaman Log Masuk</a>`;
     } catch (e) { err(e.message); busy(btn, false); }
   },
   approve: async f => {
@@ -1287,9 +1471,10 @@ const FM = {
   permohonan: async f => {
     const id = f.dataset.id, btn = f.querySelector('button[type=submit]'); busy(btn, true);
     try {
-      const o = formObj(f); delete o.gambar; ['kumpulan_sasar', 'bantuan_lain'].forEach(k => { if (!(k in o)) o[k] = ''; });
+      ahliKira(f); const o = formObj(f); delete o.gambar; ['kumpulan_sasar', 'bantuan_lain'].forEach(k => { if (!(k in o)) o[k] = ''; });
+      if (!id && !pickFiles(f, 'gambar').length) { const pk = f.querySelector('[data-pick="gambar"]'); pk.scrollIntoView({ block: 'center' }); pk.classList.add('err'); throw new Error('Sila sertakan sekurang-kurangnya 1 gambar keadaan rumah.'); }
       const r = await call('apiSave', id ? +id : 0, o);
-      if (!id && pickFiles(f).length) { btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span> Memuat naik gambar...'; const imgs = await readImages(pickFiles(f)); if (imgs.length) await call('apiUploadPhotos', r.id, 'Sebelum', 'Keadaan rumah semasa permohonan', imgs); }
+      await muatNaikBorang(r.id, f, btn, !id);
       toast(id ? 'Maklumat permohonan disimpan' : `Permohonan didaftarkan: ${r.rujukan}`);
       if (r.amaran && r.amaran.length) toast('Amaran: ' + r.amaran.join('; '), true);
       loadMeta(); loadNotif(); go('#/permohonan/' + r.id);
