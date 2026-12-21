@@ -324,6 +324,21 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .kpi.k-orange .circ{background:rgba(0,0,0,.12)}
 .live{background:rgba(252,209,22,.15)}
 .login-form h2{color:#111}
+.chk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdf5}
+.chk-grid label{display:flex;gap:8px;align-items:center;font-weight:500;font-size:13.5px;margin:0;cursor:pointer}
+.chk-grid input{width:auto;margin:0;flex:none}
+.apply-link{display:block;text-align:center;margin-top:16px;font-weight:700;color:var(--ns-merah)}
+.app-row{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.pick{border:1.5px dashed #d9cf9f;border-radius:12px;padding:12px;background:#fffdf5}
+.pick-btns{display:flex;gap:10px;flex-wrap:wrap}
+.pick-btns .btn{flex:1 1 150px;justify-content:center;min-height:46px;font-weight:700}
+.pick-btns .btn:first-child{background:#111;color:#fcd116;border-color:#111}
+.pick-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:10px 0 6px}
+.pick-list:empty{display:none}
+.pick-th{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:#eee}
+.pick-th img{width:100%;height:100%;object-fit:cover;display:block}
+.pick-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(17,17,17,.75);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pick-n{display:block;margin-top:8px}
 </style>
 
 </head>
@@ -486,6 +501,28 @@ function pumpPhotos() {
       .catch(() => { }).finally(() => { photoBusy--; pumpPhotos(); });
   }
 }
+/* pemilih gambar: butang "Ambil Gambar" (kamera) & "Dari Fail" */
+const MAX_GAMBAR = 12;
+const picker = (label, req) => `<div class="fld full"><label>${label}${req ? ' <span class="req">*</span>' : ''}</label><div class="pick" data-pick${req ? ' data-req="1"' : ''}>
+  <input type="file" accept="image/*" capture="environment" class="pick-cam" hidden><input type="file" accept="image/*" multiple class="pick-file" hidden>
+  <div class="pick-btns"><button type="button" class="btn" data-act="pickCam">${ic('camera', 18)} Ambil Gambar</button><button type="button" class="btn" data-act="pickFile">${ic('folder', 18)} Dari Fail</button></div>
+  <div class="pick-list"></div><small class="muted pick-n">Tiada gambar dipilih · maks. ${MAX_GAMBAR} gambar</small></div></div>`;
+const pickFiles = f => { const p = f.querySelector('[data-pick]'); return p && p._files ? p._files.slice() : []; };
+function pickDraw(p) {
+  const L = p._files || [];
+  p.querySelector('.pick-list').innerHTML = L.map((x, i) => `<div class="pick-th"><img src="${x._u}" alt=""><button type="button" class="pick-x" data-act="pickDel" data-i="${i}" title="Buang">${ic('x', 14)}</button></div>`).join('');
+  p.querySelector('.pick-n').textContent = L.length ? `${L.length} gambar dipilih · maks. ${MAX_GAMBAR}` : `Tiada gambar dipilih · maks. ${MAX_GAMBAR} gambar`;
+}
+function pickAdd(inp) {
+  const p = inp.closest('[data-pick]'); if (!p) return;
+  p._files = p._files || [];
+  const baru = [...(inp.files || [])].filter(f => f.type.startsWith('image/'));
+  const ruang = MAX_GAMBAR - p._files.length;
+  if (baru.length > ruang) toast(`Maksimum ${MAX_GAMBAR} gambar. ${baru.length - Math.max(ruang, 0)} gambar tidak ditambah.`, true);
+  baru.slice(0, Math.max(ruang, 0)).forEach(f => { f._u = URL.createObjectURL(f); p._files.push(f); });
+  inp.value = ''; pickDraw(p);
+}
+document.addEventListener('change', e => { if (e.target.matches && e.target.matches('.pick-cam, .pick-file')) pickAdd(e.target); });
 /* kecilkan gambar sebelum dimuat naik ikut Tetapan (saiz & kualiti) */
 function readImages(files) {
   return Promise.all([...(files || [])].filter(f => f.type.startsWith('image/')).slice(0, 12).map(f => new Promise(res => {
@@ -573,8 +610,31 @@ function renderLogin(msg, info) {
     <div class="fld"><label for="lu">ID Pengguna / Emel</label><input id="lu" name="username" autocomplete="username" required autofocus></div>
     <div class="fld"><label for="lp">Kata Laluan</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>
     <button class="btn primary" type="submit">${ic('lock', 18)} Log Masuk</button>
-    <p class="muted" style="font-size:12px;margin-top:18px;text-align:center">Akses terhad kepada pegawai yang diberi kebenaran sahaja.<br>Lupa kata laluan? Hubungi Admin PPRS.${IS_APP ? '' : '<br>Belum ada kata laluan? Log masuk di PC dengan akaun Google @ns.gov.my, kemudian tetapkan di <b>Tetapan</b>.'}</p>
+    <p class="muted" style="font-size:12px;margin-top:18px;text-align:center">Akses terhad kepada pegawai yang diberi kebenaran sahaja.<br>Lupa kata laluan? Hubungi Admin PPRS.</p>
+    <a href="#" class="apply-link" data-act="mohon">Belum ada akaun? Mohon Akaun</a>
    </form></div></div>`;
+}
+let applyMeta = null;
+async function renderApply() {
+  killCharts();
+  $('#root').innerHTML = `<div class="login-wrap"><div class="login-art"><div style="display:flex;gap:14px;align-items:center;position:relative;z-index:2"><div style="width:56px;height:56px">${LOGO}</div><div><b style="font-size:17px">Sistem Pangkalan Data PPRS</b><div style="opacity:.8;font-size:13px">Program Perumahan Rakyat Sejahtera · Daerah Kuala Pilah</div></div></div>
+   <div style="position:relative;z-index:2"><h1>Permohonan akaun pengguna</h1><p>Isi borang ini untuk memohon akses. Admin PPRS akan menyemak permohonan anda serta menetapkan peranan dan DUN.</p></div><div></div></div>
+   <div class="login-form"><div id="applyBox" style="width:100%;max-width:440px"><div class="loading"><div class="spin"></div></div></div></div></div>`;
+  try { applyMeta = applyMeta || await gs('apiApplyMeta'); }
+  catch (e) { $('#applyBox').innerHTML = `<div class="err-box">${esc(e.message)}</div><a href="#" class="apply-link" data-act="keLogin">Kembali ke Log Masuk</a>`; return; }
+  $('#applyBox').innerHTML = `<form data-form="apply" autocomplete="off"><h2>Mohon Akaun</h2><p class="muted" style="margin:0 0 18px">Medan bertanda <span class="req">*</span> wajib diisi.</p><div id="applyErr"></div>
+   <div class="fld"><label>Nama Penuh <span class="req">*</span></label><input name="nama" required maxlength="120"></div>
+   <div class="fld"><label>Jawatan / Pejabat <span class="req">*</span></label><input name="jawatan" required maxlength="120" placeholder="cth: Penolong Pegawai Daerah, PDT Kuala Pilah"></div>
+   <div class="fld"><label>Emel <span class="req">*</span></label><input name="emel" type="email" required maxlength="120"></div>
+   <div class="fld"><label>No. Telefon <span class="req">*</span></label><input name="telefon" required maxlength="30" inputmode="tel"></div>
+   <div class="fld"><label>DUN Jagaan</label><div class="chk-grid">${applyMeta.dun.map(d => `<label><input type="checkbox" name="dun" value="${esc(d)}"> ${esc(d)}</label>`).join('')}</div><div class="hint">Tanda satu atau lebih DUN. Biarkan kosong jika bertugas untuk seluruh daerah.</div></div>
+   <div class="fld"><label>ID Pengguna Pilihan <span class="req">*</span></label><input name="username" required minlength="3" maxlength="40" autocapitalize="none" autocomplete="username"><div class="hint">Huruf kecil, nombor, titik atau sengkang. Cth: ali.ahmad</div></div>
+   <div class="fld"><label>Kata Laluan <span class="req">*</span></label><input name="kata_laluan" type="password" required minlength="8" autocomplete="new-password"><div class="hint">Sekurang-kurangnya 8 aksara dengan huruf dan nombor</div></div>
+   <div class="fld"><label>Sahkan Kata Laluan <span class="req">*</span></label><input name="sah" type="password" required autocomplete="new-password"></div>
+   <div class="fld"><label>Catatan kepada Admin</label><textarea name="catatan" maxlength="500" rows="2" placeholder="pilihan"></textarea></div>
+   <div style="position:absolute;left:-9999px;top:0" aria-hidden="true"><input name="laman" tabindex="-1" autocomplete="off"></div>
+   <button class="btn primary" type="submit">${ic('check', 18)} Hantar Permohonan</button>
+   <a href="#" class="apply-link" data-act="keLogin">Sudah ada akaun? Log Masuk</a></form>`;
 }
 function renderChangePw() {
   $('#root').innerHTML = `<div class="login-wrap"><div class="login-art"><div style="display:flex;gap:14px;align-items:center"><div style="width:56px;height:56px">${LOGO}</div><b style="font-size:17px">Sistem Pangkalan Data PPRS</b></div><div><h1>Tetapkan kata laluan baharu</h1><p>Demi keselamatan, anda perlu menukar kata laluan sementara sebelum menggunakan sistem.</p></div><div></div></div>
@@ -594,7 +654,7 @@ const NAV = [
   { h: '#/pemantauan', l: 'Pemantauan', i: 'chart', badge: true },
   { h: '#/lawatan', l: 'Lawatan Tapak', i: 'pin' },
   { h: '#/laporan', l: 'Laporan', i: 'file' },
-  { h: '#/pengguna', l: 'Pengguna', i: 'users', show: () => can.users() },
+  { h: '#/pengguna', l: 'Pengguna', i: 'users', show: () => can.users(), pn: true },
   { h: '#/tetapan', l: 'Tetapan', i: 'gear' },
 ];
 const userScope = () => S.me && S.me.dun && !['super_admin', 'state_admin'].includes(S.me.peranan) ? 'DUN ' + S.me.dun : 'Daerah Kuala Pilah';
@@ -625,7 +685,7 @@ function renderShell() {
 function renderNav() {
   const h = location.hash || '#/dashboard';
   const nav = $('#nav'); if (!nav) return;
-  nav.innerHTML = NAV.filter(n => !n.show || n.show()).map(n => `<a href="${n.h}" class="${h === n.h || h.startsWith(n.h + '/') || (n.h === '#/senarai' && h.startsWith('#/permohonan')) || (n.h === '#/daftar' && h.startsWith('#/daftar')) ? 'active' : ''}">${ic(n.i, 22)}<span>${n.l}</span>${n.badge && S.notif.length ? `<span class="badge-n">${S.notif.length}</span>` : ''}</a>`).join('');
+  nav.innerHTML = NAV.filter(n => !n.show || n.show()).map(n => `<a href="${n.h}" class="${h === n.h || h.startsWith(n.h + '/') || (n.h === '#/senarai' && h.startsWith('#/permohonan')) || (n.h === '#/daftar' && h.startsWith('#/daftar')) ? 'active' : ''}">${ic(n.i, 22)}<span>${n.l}</span>${n.badge && S.notif.length ? `<span class="badge-n">${S.notif.length}</span>` : ''}${n.pn && S.meta && S.meta.mohon_n ? `<span class="badge-n">${S.meta.mohon_n}</span>` : ''}</a>`).join('');
   $('#tbSub').textContent = (S.meta ? S.meta.nama_pejabat + ' · ' : '') + userScope();
   const b = $('#bellBtn'); if (b) b.innerHTML = ic('bell', 26) + (S.notif.length ? `<span class="cnt">${S.notif.length > 99 ? '99+' : S.notif.length}</span>` : '');
 }
@@ -824,7 +884,7 @@ async function pgDaftar(id) {
     ${fl('tarikh_permohonan', 'Tarikh Permohonan', inp('tarikh_permohonan', 'date', `required max="${todayIso()}"`), '', 1)}
     ${fl('tarikh_lawatan', 'Tarikh Lawatan Tapak', inp('tarikh_lawatan', 'date', `max="${todayIso()}"`))}
     ${fl('ulasan', 'Ulasan Pegawai', `<textarea id="f_ulasan" name="ulasan" maxlength="4000" placeholder="Contoh: Pemohon ingin memohon baik pulih bagi dinding rumah yang telah reput dimamah anai-anai...">${val('ulasan')}</textarea>`, 'full')}
-    ${p ? '' : `<div class="form-sec">${ic('camera', 18)} E. Gambar Rumah</div>${fl('gambar', 'Gambar keadaan rumah (maks. 12)', `<input type="file" name="gambar" accept="image/*" multiple>`, 'full')}`}
+    ${p ? '' : `<div class="form-sec">${ic('camera', 18)} E. Gambar Rumah</div>${picker('Gambar keadaan rumah')}`}
    </div>
    <div class="form-actions"><a class="btn" href="${p ? '#/permohonan/' + p.id : '#/senarai'}">Batal</a><button class="btn primary" type="submit">${ic('save', 18)} ${p ? 'Simpan Perubahan' : 'Daftar Permohonan'}</button></div>
   </form>`;
@@ -943,7 +1003,7 @@ function mdUpdate() {
    <div class="fld full"><label>Kemajuan Kerja (%): <b id="kv">${p.kemajuan || 0}</b>%</label><input class="range" type="range" data-input="rng" min="0" max="100" value="${p.kemajuan || 0}"><input type="number" name="kemajuan" data-input="kn" min="0" max="100" value="${p.kemajuan || 0}" required style="margin-top:8px"><div class="hint">0 → 1% menukar status kepada "Dalam Pelaksanaan"; 100% menukar status kepada "Siap".</div></div>
    <div class="fld"><label>Tarikh Kemaskini</label><input type="date" name="tarikh" value="${todayIso()}" max="${todayIso()}" required></div>
    <div class="fld full"><label>Catatan / Status Kerja</label><textarea name="catatan" placeholder="cth: Kerja tiang & lantai siap, kerja bumbung bermula"></textarea></div>
-   <div class="fld"><label>Gambar Kemajuan (pilihan)</label><input type="file" name="gambar" accept="image/*" multiple></div>
+   ${picker('Gambar Kemajuan (pilihan)')}
    <div class="fld"><label>Peringkat Gambar</label><select name="peringkat">${opt(S.meta.peringkat, (p.kemajuan || 0) >= 100 ? 'Selepas' : 'Semasa')}</select></div>
   </div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('save', 18)} Simpan</button></div></form>`);
 }
@@ -960,7 +1020,7 @@ async function mdVisit(pid) {
    <div class="fld full"><label>Laporan Lawatan <span class="req">*</span></label><textarea name="laporan" required placeholder="Keadaan rumah, struktur, keperluan pembaikan / kualiti kerja..."></textarea></div>
    <div class="fld full"><label>Isu</label><textarea name="isu" placeholder="Isu yang dikenal pasti (kosongkan jika tiada)"></textarea></div>
    <div class="fld full"><label>Cadangan Tindakan</label><textarea name="tindakan" placeholder="Tindakan yang perlu diambil..."></textarea></div>
-   <div class="fld full"><label>Gambar Lawatan</label><input type="file" name="gambar" accept="image/*" multiple></div>
+   ${picker('Gambar Lawatan')}
    <div class="fld full"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" name="sync" value="1" style="width:auto" checked> Kemaskini kemajuan kerja mengikut pemerhatian lawatan (bagi permohonan diluluskan)</label></div>
   </div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('save', 18)} Simpan Laporan</button></div></form>`, true);
 }
@@ -1046,13 +1106,19 @@ async function pgLaporan() {
 }
 
 /* =================== PENGURUSAN PENGGUNA =================== */
-let usersCache = [];
+let usersCache = [], appsCache = [];
 const ROLE_DESC = { super_admin: 'Akses penuh, pengguna & tetapan', state_admin: 'Semua permohonan & keputusan kelulusan', district_officer: 'Daftar, edit & syor permohonan (ikut DUN)', monitoring_officer: 'Lihat, lawatan tapak & gambar (ikut DUN)' };
 async function pgPengguna() {
   if (!can.users()) return `<div class="card">${emptyBox('Akses terhad kepada Admin.', 'lock')}</div>`;
-  usersCache = await call('apiUsers');
+  [usersCache, appsCache] = await Promise.all([call('apiUsers'), call('apiApplications')]);
   const cnt = r => usersCache.filter(u => u.peranan === r).length;
+  const pend = appsCache.filter(a => a.status === 'Menunggu'), done = appsCache.filter(a => a.status !== 'Menunggu');
+  const appRow = a => `<div class="app-row"><div style="min-width:220px;flex:1"><b>${esc(a.nama)}</b> <small class="muted">(${esc(a.username)})</small><br><small>${esc(a.jawatan || '-')} · DUN: ${esc(a.dun || 'Semua')}</small><br><small class="muted">${esc(a.emel)} · ${esc(a.telefon)} · dimohon ${fdt(a.dicipta)}</small>${a.catatan ? `<br><small>Catatan: ${esc(a.catatan)}</small>` : ''}${a.status !== 'Menunggu' ? `<br><small class="muted">${esc(a.status)} oleh ${esc(a.diproses_oleh || '-')}${a.diproses ? ' · ' + fdt(a.diproses) : ''}${a.sebab ? ' · Sebab: ' + esc(a.sebab) : ''}</small>` : ''}</div>
+   ${a.status === 'Menunggu' ? `<div style="display:flex;gap:8px"><button class="btn sm" data-act="mdReject" data-id="${a.id}">${ic('x', 15)} Tolak</button><button class="btn primary sm" data-act="mdApprove" data-id="${a.id}">${ic('check', 15)} Lulus</button></div>` : `<span class="tag ${a.status === 'Diluluskan' ? 'ss-Selesai' : 'ss-Belum'}">${esc(a.status)}</span>`}</div>`;
   return `<div class="page-head"><div><h2>Pengurusan Pengguna</h2><p>Akaun, peranan dan DUN bagi setiap pengguna sistem</p></div><button class="btn primary" data-act="mdUser">${ic('plusSq', 18)} Tambah Pengguna</button></div>
+  <div class="card" style="margin-bottom:18px${pend.length ? ';border:2px solid #fcd116' : ''}"><h3>${ic('user', 22, 1.8)} Permohonan Akaun Menunggu Kelulusan (${pend.length})</h3>
+   ${pend.length ? pend.map(appRow).join('') : emptyBox('Tiada permohonan baharu. Pegawai boleh memohon melalui pautan "Mohon Akaun" di halaman Log Masuk.', 'check')}
+   ${done.length ? `<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">Permohonan yang telah diproses (${done.length})</summary>${done.map(appRow).join('')}</details>` : ''}</div>
   <div class="grid kpis">${Object.keys(ROLE_DESC).map(k => `<div class="card"><span class="role-b r-${k}">${esc(S.meta.peranan[k])}</span><div style="font-size:26px;font-weight:800;margin-top:6px">${cnt(k)}</div><small class="muted">${ROLE_DESC[k]}</small></div>`).join('')}</div>
   <div class="card" style="margin-top:18px"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nama</th><th>ID Pengguna</th><th>Peranan</th><th>DUN</th><th>Hubungan</th><th>Log Masuk Terakhir</th><th>Status</th><th></th></tr></thead><tbody>
   ${usersCache.map(u => `<tr><td class="nm">${esc(u.nama)}${u.id === S.me.id ? ' <small class="muted">(anda)</small>' : ''}</td><td>${esc(u.username)}</td><td><span class="role-b r-${u.peranan}">${esc(u.peranan_label)}</span></td><td>${['super_admin', 'state_admin'].includes(u.peranan) || !u.dun ? 'Semua' : esc(u.dun)}</td><td><small>${esc(u.emel || '-')}<br>${esc(u.telefon || '')}</small></td><td>${u.log_masuk_terakhir ? fdt(u.log_masuk_terakhir) : '<span class="muted">Belum pernah</span>'}</td><td>${u.aktif ? '<span class="tag ss-Selesai">Aktif</span>' : '<span class="tag ss-Belum">Tidak Aktif</span>'}${u.tukar_kata_laluan ? '<br><small class="muted">Perlu tukar kata laluan</small>' : ''}</td>
@@ -1073,6 +1139,16 @@ function mdUser(id) {
    <div class="fld full" id="uDun"><label>DUN yang boleh diakses</label><div style="display:flex;flex-wrap:wrap;gap:8px 18px;padding:6px 0">${S.meta.semua_dun.map(d => `<label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" name="dun" value="${esc(d)}" ${cd.includes(d) ? 'checked' : ''} style="width:auto"> ${esc(d)}</label>`).join('')}</div><div class="hint">Tiada yang ditanda = semua DUN.</div></div>
   </div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('save', 18)} Simpan</button></div></form>`);
   userRole();
+}
+function mdApprove(id) {
+  const a = appsCache.find(x => x.id === +id); if (!a) return;
+  const roles = Object.entries(S.meta.peranan).filter(([k]) => S.me.peranan === 'super_admin' || ['district_officer', 'monitoring_officer'].includes(k));
+  const cd = String(a.dun || '').split(',').map(x => x.trim()).filter(Boolean);
+  openModal('Lulus Permohonan Akaun', `<form data-form="approve" data-id="${a.id}"><div class="info-box"><b>${esc(a.nama)}</b> (${esc(a.username)}) · ${esc(a.jawatan || '-')}<br>${esc(a.emel)} · ${esc(a.telefon)}<br>DUN dimohon: ${esc(a.dun || 'Semua')}</div>
+   <p class="muted" style="font-size:13px;margin:0 0 10px">Tetapkan peranan dan DUN. Akaun aktif serta-merta dan pemohon log masuk dengan ID serta kata laluan yang dipilihnya semasa memohon.</p>
+   <div class="form-grid"><div class="fld full"><label>Peranan <span class="req">*</span></label><select name="peranan" data-change="aRole">${opt(roles, 'district_officer')}</select></div>
+   <div class="fld full" id="aDun"><label>DUN yang boleh diakses</label><div class="chk-grid">${S.meta.semua_dun.map(d => `<label><input type="checkbox" name="dun" value="${esc(d)}" ${cd.includes(d) ? 'checked' : ''}> ${esc(d)}</label>`).join('')}</div><div class="hint">Tiada yang ditanda = semua DUN.</div></div></div>
+   <div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('check', 18)} Lulus & Aktifkan Akaun</button></div></form>`);
 }
 function userRole() { const f = $('form[data-form="user"]'); if (!f) return; $('#uDun').style.display = ['district_officer', 'monitoring_officer'].includes(f.peranan.value) ? '' : 'none'; }
 
@@ -1124,7 +1200,7 @@ const A = {
   lb: d => { $('#lbImg').src = PHOTO.get(d.gid) || ''; $('#lbCap').textContent = d.cap || ''; $('#lightbox').classList.add('show'); },
   gal: d => { UI.gal = d.t; render(true); },
   mdStatus, mdUpdate, mdVisit: d => mdVisit(d.id),
-  mdPhoto: () => openModal('Muat Naik Gambar', `<form data-form="photo"><div class="form-grid"><div class="fld"><label>Peringkat</label><select name="peringkat">${opt(S.meta.peringkat, UI.gal !== 'Semua' ? UI.gal : 'Sebelum')}</select></div><div class="fld"><label>Kapsyen</label><input name="kapsyen" maxlength="200" placeholder="pilihan"></div><div class="fld full"><label>Gambar (maks. 12 fail) <span class="req">*</span></label><input type="file" name="gambar" accept="image/*" multiple required></div></div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('upload', 18)} Muat Naik</button></div></form>`),
+  mdPhoto: () => openModal('Muat Naik Gambar', `<form data-form="photo"><div class="form-grid"><div class="fld"><label>Peringkat</label><select name="peringkat">${opt(S.meta.peringkat, UI.gal !== 'Semua' ? UI.gal : 'Sebelum')}</select></div><div class="fld"><label>Kapsyen</label><input name="kapsyen" maxlength="200" placeholder="pilihan"></div>${picker('Gambar', true)}</div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('upload', 18)} Muat Naik</button></div></form>`),
   delPhoto: async (d, el, e) => { e.stopPropagation(); if (!confirm('Padam gambar ini?')) return; try { await call('apiDeletePhoto', +d.id); toast('Gambar dipadam'); render(true); } catch (x) { toast(x.message, true); } },
   delApp: async () => { const p = cur; if (!confirm(`Padam permohonan "${p.nama}" (${p.rujukan})?\nSemua sejarah, lawatan, gambar dan folder Drive akan turut dipadam.`)) return; try { await call('apiDelete', p.id); toast('Permohonan dipadam'); go('#/senarai'); } catch (x) { toast(x.message, true); } },
   janaDoc: async (d, el) => { busy(el, true); try { const r = await call('apiJanaDokumen', cur.id); toast(r.amaran || 'Dokumen Word & PDF telah dijana', !!r.amaran); render(true); } catch (x) { toast(x.message, true); busy(el, false); } },
@@ -1135,6 +1211,13 @@ const A = {
   expRep: () => { if (S.lastRep) exportByFmt(event); },
   mdUser: d => mdUser(d.id),
   mdReset: d => { const u = usersCache.find(x => x.id === +d.id); openModal('Set Semula Kata Laluan', `<form data-form="reset" data-id="${d.id}"><p>Tetapkan kata laluan sementara untuk <b>${esc(u.nama)}</b> (${esc(u.username)}). Pengguna wajib menukarnya semasa log masuk seterusnya.</p><div class="fld"><label>Kata Laluan Sementara</label><input name="kata_laluan" required minlength="8" autocomplete="off"></div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn primary">${ic('key', 18)} Set Semula</button></div></form>`); },
+  pickCam: (d, el) => el.closest('[data-pick]').querySelector('.pick-cam').click(),
+  pickFile: (d, el) => el.closest('[data-pick]').querySelector('.pick-file').click(),
+  pickDel: (d, el) => { const p = el.closest('[data-pick]'), x = p._files.splice(+d.i, 1)[0]; if (x && x._u) URL.revokeObjectURL(x._u); pickDraw(p); },
+  mohon: () => renderApply(),
+  keLogin: () => renderLogin(),
+  mdApprove: d => mdApprove(d.id),
+  mdReject: d => { const a = appsCache.find(x => x.id === +d.id); if (!a) return; openModal('Tolak Permohonan Akaun', `<form data-form="reject" data-id="${a.id}"><p>Tolak permohonan <b>${esc(a.nama)}</b> (${esc(a.username)})?</p><div class="fld"><label>Sebab (dipaparkan kepada pemohon semasa cuba log masuk)</label><textarea name="sebab" maxlength="300" placeholder="pilihan"></textarea></div><div class="form-actions"><button type="button" class="btn" data-act="closeModal">Batal</button><button class="btn danger">${ic('x', 18)} Tolak Permohonan</button></div></form>`); },
   delUser: async d => { const u = usersCache.find(x => x.id === +d.id); if (!confirm(`Padam akaun ${u.nama} (${u.username})?`)) return; try { await call('apiDeleteUser', +d.id); toast('Pengguna dipadam'); render(true); } catch (x) { toast(x.message, true); } },
 };
 function exportByFmt(e) { const el = e && e.target && e.target.closest('[data-fmt]'); const fmt = el ? el.dataset.fmt : 'pdf'; fmt === 'xlsx' ? exportXlsx(S.lastRep) : exportPdf(S.lastRep); }
@@ -1154,6 +1237,7 @@ const CH = {
   vf: el => { UI.vf = el.value; render(); },
   rf: el => { UI.repF[el.name] = el.value; render(); },
   uRole: () => userRole(),
+  aRole: el => { $('#aDun').style.display = ['district_officer', 'monitoring_officer'].includes(el.value) ? '' : 'none'; },
   stF: () => { },
 };
 document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el && CH[el.dataset.change]) CH[el.dataset.change](el); });
@@ -1169,6 +1253,27 @@ document.addEventListener('input', e => { const el = e.target.closest('[data-inp
 
 /* =================== BORANG =================== */
 const FM = {
+  apply: async f => {
+    const o = formObj(f), btn = f.querySelector('button[type=submit]');
+    const err = m => { $('#applyErr').innerHTML = `<div class="err-box">${esc(m)}</div>`; $('#applyErr').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    o.dun = [...f.querySelectorAll('input[name=dun]:checked')].map(x => x.value); o.username = String(o.username || '').trim().toLowerCase();
+    if (!/^[a-z0-9._-]{3,40}$/.test(o.username)) return err('ID pengguna hanya boleh mengandungi huruf kecil, nombor, titik atau sengkang (3–40 aksara).');
+    if (o.kata_laluan !== o.sah) return err('Pengesahan kata laluan tidak sepadan.');
+    delete o.sah; busy(btn, true);
+    try {
+      await gs('apiApply', o);
+      $('#applyBox').innerHTML = `<div style="color:#137a3a;margin-bottom:10px">${ic('check', 44, 1.8)}</div><h2>Permohonan Dihantar</h2><p>Terima kasih, <b>${esc(o.nama)}</b>. Permohonan anda telah diterima dan sedang menunggu kelulusan Admin PPRS.</p><p>Selepas diluluskan, log masuk dengan ID <b>${esc(o.username)}</b> dan kata laluan yang anda tetapkan tadi.</p><a href="#" class="btn primary" data-act="keLogin" style="margin-top:14px">${ic('lock', 18)} Ke Halaman Log Masuk</a>`;
+    } catch (e) { err(e.message); busy(btn, false); }
+  },
+  approve: async f => {
+    const o = formObj(f), btn = f.querySelector('button:not([type=button])'); o.dun = [...f.querySelectorAll('input[name=dun]:checked')].map(x => x.value); busy(btn, true);
+    try { const nu = await call('apiApproveApp', +f.dataset.id, o); toast('Akaun ' + nu.username + ' diluluskan dan diaktifkan'); S.pendingRefresh = false; closeModal(); try { await loadMeta(); renderNav(); } catch { } render(true); }
+    catch (e) { toast(e.message, true); busy(btn, false); }
+  },
+  reject: async f => {
+    try { await call('apiRejectApp', +f.dataset.id, formObj(f).sebab); toast('Permohonan ditolak'); S.pendingRefresh = false; closeModal(); try { await loadMeta(); renderNav(); } catch { } render(true); }
+    catch (e) { toast(e.message, true); }
+  },
   login: async f => {
     const btn = f.querySelector('button[type=submit]'); busy(btn, true);
     try { const o = formObj(f); const r = await gs('apiLogin', o.username, o.password); setToken(r.token); S.me = r.user; await boot(); }
@@ -1184,7 +1289,7 @@ const FM = {
     try {
       const o = formObj(f); delete o.gambar; ['kumpulan_sasar', 'bantuan_lain'].forEach(k => { if (!(k in o)) o[k] = ''; });
       const r = await call('apiSave', id ? +id : 0, o);
-      if (!id && f.gambar && f.gambar.files.length) { btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span> Memuat naik gambar...'; const imgs = await readImages(f.gambar.files); if (imgs.length) await call('apiUploadPhotos', r.id, 'Sebelum', 'Keadaan rumah semasa permohonan', imgs); }
+      if (!id && pickFiles(f).length) { btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span> Memuat naik gambar...'; const imgs = await readImages(pickFiles(f)); if (imgs.length) await call('apiUploadPhotos', r.id, 'Sebelum', 'Keadaan rumah semasa permohonan', imgs); }
       toast(id ? 'Maklumat permohonan disimpan' : `Permohonan didaftarkan: ${r.rujukan}`);
       if (r.amaran && r.amaran.length) toast('Amaran: ' + r.amaran.join('; '), true);
       loadMeta(); loadNotif(); go('#/permohonan/' + r.id);
@@ -1199,19 +1304,19 @@ const FM = {
     const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
     try {
       const o = formObj(f); await call('apiProgress', cur.id, { kemajuan: o.kemajuan, tarikh: o.tarikh, catatan: o.catatan });
-      if (f.gambar.files.length) { const imgs = await readImages(f.gambar.files); if (imgs.length) await call('apiUploadPhotos', cur.id, o.peringkat, `Kemajuan ${o.kemajuan}%`, imgs); }
+      if (pickFiles(f).length) { const imgs = await readImages(pickFiles(f)); if (imgs.length) await call('apiUploadPhotos', cur.id, o.peringkat, `Kemajuan ${o.kemajuan}%`, imgs); }
       toast('Kemajuan kerja dikemaskini'); S.pendingRefresh = false; closeModal(); render(true);
     } catch (e) { toast(e.message, true); busy(btn, false); }
   },
   visit: async f => {
     const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
     const o = formObj(f); delete o.gambar; o.sync = f.sync.checked;
-    try { const imgs = await readImages(f.gambar.files); await call('apiSaveVisit', o, imgs); toast('Laporan lawatan tapak disimpan'); S.pendingRefresh = false; closeModal(); render(true); }
+    try { const imgs = await readImages(pickFiles(f)); await call('apiSaveVisit', o, imgs); toast('Laporan lawatan tapak disimpan'); S.pendingRefresh = false; closeModal(); render(true); }
     catch (e) { toast(e.message, true); busy(btn, false); }
   },
   photo: async f => {
     const btn = f.querySelector('button:not([type=button])'); busy(btn, true);
-    try { const o = formObj(f); const imgs = await readImages(f.gambar.files); const n = await call('apiUploadPhotos', cur.id, o.peringkat, o.kapsyen, imgs); toast(`${n} gambar dimuat naik`); S.pendingRefresh = false; closeModal(); render(true); }
+    try { const o = formObj(f); if (!pickFiles(f).length) return toast('Sila pilih sekurang-kurangnya satu gambar.', true); const imgs = await readImages(pickFiles(f)); const n = await call('apiUploadPhotos', cur.id, o.peringkat, o.kapsyen, imgs); toast(`${n} gambar dimuat naik`); S.pendingRefresh = false; closeModal(); render(true); }
     catch (e) { toast(e.message, true); busy(btn, false); }
   },
   follow: async f => { try { await call('apiUpdateVisit', +f.dataset.id, formObj(f)); toast('Status susulan dikemaskini'); S.pendingRefresh = false; closeModal(); render(true); } catch (e) { toast(e.message, true); } },
