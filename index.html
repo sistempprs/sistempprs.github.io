@@ -1355,6 +1355,24 @@ async function janaSlide(D, temaKey) {
     sl.addText([{ text: 'Ulasan siasatan' + (p.syor ? `  (${p.syor.status} oleh ${p.syor.oleh || '-'}, ${fd(p.syor.tarikh)})` : '') , options: { bold: true, color: T.utama, fontSize: 12, breakLine: true } }, { text: ul ? (ul.length > 380 ? ul.slice(0, 377) + '...' : ul) : 'Tiada ulasan.', options: { fontSize: 12 } }], f({ x: 0.65, y: 5.1, w: lebar - 0.3, h: 1.2, valign: 'top' }));
     sl.addText([{ text: 'Keputusan:  ', options: { bold: true, color: T.gelap } }, { text: '☐ Disyorkan      ☐ Tidak disyorkan      ☐ Ditangguhkan', options: { color: T.gelap } }], f({ x: 0.5, y: 6.45, w: 11.5, h: 0.45, fontSize: 15 }));
     kaki(sl, n);
+    // 3b. slide gambar tambahan (semua gambar lain yang dimasukkan, 6 setiap slide)
+    const tambah = p.foto_tambahan || [];
+    const WARNA_PER = { 'Sebelum': T.utama, 'Semasa': T.kedua, 'Selepas': T.keempat, 'Lawatan Tapak': T.ketiga };
+    for (let a = 0, hal = 1, jh = Math.ceil(tambah.length / 6); a < tambah.length; a += 6, hal++) {
+      const set = tambah.slice(a, a + 6), m = set.length, lajur = m <= 3 ? m : (m === 4 ? 2 : 3), baris = m <= 3 ? 1 : 2;
+      sl = px.addSlide(); n++;
+      tajukBar(sl, `${i + 1}.  ${p.nama}  ·  Gambar Tambahan`, `${p.rujukan}   ·   DUN ${p.dun || '-'}   ·   ${tambah.length} gambar lain${jh > 1 ? `   ·   halaman ${hal}/${jh}` : ''}`);
+      const X = 0.5, Y = 1.45, W = 12.33, H = 5.4, jarak = 0.15, cw = (W - jarak * (lajur - 1)) / lajur, ch = (H - jarak * (baris - 1)) / baris;
+      set.forEach((g, k) => {
+        const x = X + (k % lajur) * (cw + jarak), y = Y + Math.floor(k / lajur) * (ch + jarak), c = WARNA_PER[g.peringkat] || T.gelap;
+        sl.addShape(RR, { x, y, w: cw, h: ch, fill: { color: T.lembut }, line: { color: T.garis, width: 1 }, rectRadius: 0.1 });
+        sl.addImage({ data: g.data, x: x + 0.07, y: y + 0.07, w: cw - 0.14, h: ch - 0.14, sizing: { type: 'contain', w: cw - 0.14, h: ch - 0.14 } });
+        const lbl = (g.peringkat || 'Gambar') + (g.tarikh ? '  ·  ' + fd(g.tarikh) : ''), lw = Math.min(cw - 0.3, 0.5 + lbl.length * 0.085);
+        sl.addShape(RR, { x: x + 0.15, y: y + ch - 0.47, w: lw, h: 0.34, fill: { color: c }, rectRadius: 0.17 });
+        sl.addText(lbl, f({ x: x + 0.15, y: y + ch - 0.47, w: lw, h: 0.34, fontSize: 11, bold: true, color: teks(c), align: 'center', valign: 'middle' }));
+      });
+      kaki(sl, n);
+    }
   });
   // 4. rumusan keputusan
   for (let i = 0; i < Math.max(R.length, 1); i += 10) {
@@ -1477,7 +1495,21 @@ async function pgTetapan() {
 /* =================== TINDAKAN (event delegation) =================== */
 const A = {
   keEdit: () => { closeModal(); go('#/daftar/' + cur.id); },
-  fgdSlide: async (d, el) => { busy(el, true); try { toast('Menyediakan slide... (memuat gambar)'); const D = await call('apiFgd', UI.fgdBil, { gambar: 1 }); await janaSlide(D); } catch (x) { toast(x.message, true); } finally { busy(el, false); } },
+  fgdSlide: async (d, el) => {
+    busy(el, true); const t = document.createElement('div'); t.className = 'toast'; const tulis = m => { t.innerHTML = ic('layers', 18) + esc(m); }; tulis('Menyediakan slide... (memuat gambar utama)'); $('#toasts').append(t);
+    try {
+      const D = await call('apiFgd', UI.fgdBil, { gambar: 1 });
+      // gambar tambahan: dimuat satu demi satu (3 serentak) supaya tidak melebihi had saiz jawapan pelayan
+      const kerja = []; D.rows.forEach(p => { p.foto_tambahan = []; (p.foto_lain || []).forEach(g => kerja.push([p, g])); });
+      let siap = 0, gagal = 0;
+      const ambil = async () => { while (kerja.length) { const [p, g] = kerja.shift(); try { p.foto_tambahan.push(Object.assign({}, g, { data: await call('apiPhoto', g.id) })); } catch (e) { gagal++; } siap++; tulis(`Memuat gambar tambahan ${siap}/${jumlah}...`); } };
+      const jumlah = kerja.length; if (jumlah) tulis(`Memuat gambar tambahan 0/${jumlah}...`);
+      await Promise.all([ambil(), ambil(), ambil()]);
+      D.rows.forEach(p => p.foto_tambahan.sort((a, b) => (p.foto_lain || []).findIndex(x => x.id === a.id) - (p.foto_lain || []).findIndex(x => x.id === b.id)));
+      tulis('Menjana fail PowerPoint...'); await janaSlide(D);
+      if (gagal) toast(gagal + ' gambar tidak dapat dimuat dan tidak dimasukkan.', true);
+    } catch (x) { toast(x.message, true); } finally { t.remove(); busy(el, false); }
+  },
   fgdExp: async (d, el) => { busy(el, true); try { await exportR(fgdReport(S.fgd), d.fmt); } catch (x) { toast(x.message, true); } finally { busy(el, false); } },
   closeModal, closeLightbox: () => $('#lightbox').classList.remove('show'),
   navToggle: () => document.body.classList.toggle('nav-open'), navClose: () => document.body.classList.remove('nav-open'),
