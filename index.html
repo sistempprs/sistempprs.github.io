@@ -366,6 +366,9 @@ input.auto{background:#f6f3ea!important;font-weight:700}
 .flow-x{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .flow-x span{cursor:pointer;display:flex;gap:6px;align-items:center}
 @media (max-width:560px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fgd-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fffdf5}
+.fgd-bar .fld{flex:1;min-width:180px;margin:0}
+.fgd-c,[data-change=fgdSemua]{width:18px;height:18px}
 </style>
 
 </head>
@@ -488,7 +491,7 @@ function kpInfo(v) {
 const S = { me: null, meta: null, notif: [], live: false, page: 1, sort: { k: 'rujukan', d: -1 } };
 let F = Object.assign({ dun: '', tahun: '', jenis: '', kategori: '', status: '', q: '' }, JSON.parse(sessionStorage.getItem('pprs_f') || '{}'));
 const saveF = () => sessionStorage.setItem('pprs_f', JSON.stringify(F));
-const UI = { gal: 'Semua', rep: 'dun', repF: { dun: '', jenis: '', tahun: '', status: '', bil_fgd: '', bulan: todayIso().slice(0, 7), tahunT: new Date().getFullYear() }, vf: '' };
+const UI = { fgdBil: '', gal: 'Semua', rep: 'dun', repF: { dun: '', jenis: '', tahun: '', status: '', bil_fgd: '', bulan: todayIso().slice(0, 7), tahunT: new Date().getFullYear() }, vf: '' };
 
 function gsErr(e, rej) {
   const m = String((e && e.message) || e || 'Ralat').replace(/^(Exception|Error): /, '');
@@ -669,7 +672,7 @@ function appReport(p) {
   const v = x => x === null || x === undefined || x === '' ? '-' : x, w = x => x === null || x === undefined || x === '' ? '-' : RM(x);
   return { tajuk: 'Maklumat Permohonan PPRS ' + p.rujukan, skop: p.nama + ' · ' + p.jenis_bantuan + ' · ' + p.status, dijana: new Date().toISOString(), oleh: S.me.nama, pejabat: S.meta.nama_pejabat, orient: 'portrait', satuHelaian: 1,
     seksyen: [
-      { tajuk: 'A. Maklumat Pemohon', kv: 1, rows: [['No. Rujukan', p.rujukan], ['Jenis Bantuan', p.jenis_bantuan], ['Nama Pemohon', p.nama], ['No. Kad Pengenalan', p.no_kp], ['Umur / Jantina', (p.umur != null ? p.umur + ' tahun' : '-') + (p.jantina ? ' · ' + p.jantina : '')], ['No. Telefon', v(p.no_telefon)], ['Alamat', [p.alamat, p.kampung, p.poskod, p.daerah].filter(Boolean).join(', ') || '-'], ['Mukim', v(p.mukim)], ['Parlimen / DUN', [p.parlimen, p.dun].filter(Boolean).join(' / ') || '-'], ['Pekerjaan', v(p.pekerjaan)]] },
+      { tajuk: 'A. Maklumat Pemohon', kv: 1, rows: [['No. Rujukan', p.rujukan], ['Jenis Bantuan', p.jenis_bantuan], ['Nama Pemohon', p.nama], ['No. Kad Pengenalan', p.no_kp], ['Umur / Jantina', (p.umur != null ? p.umur + ' tahun' : '-') + (p.jantina ? ' · ' + p.jantina : '')], ['No. Telefon', v(p.no_telefon)], ['Alamat', [p.alamat, p.kampung, p.poskod, p.daerah].filter(Boolean).join(', ') || '-'], ['Parlimen / DUN', [p.parlimen, p.dun].filter(Boolean).join(' / ') || '-'], ['Pekerjaan', v(p.pekerjaan)]] },
       { tajuk: 'B. Status KIR & e-Kasih', kv: 1, rows: [['Status KIR', v(p.status_kir)], ['Status e-Kasih', v(p.status_ekasih)], ['Kategori e-Kasih', v(p.kategori)], ['Tarikh Semakan e-Kasih', fd(p.tarikh_semakan_ekasih)], ['Pendapatan Ketua Rumah Sebulan', w(p.pendapatan_ketua)], ['Bilangan Isi Rumah', v(p.bil_isi_rumah)], ['Pendapatan Isi Rumah Sebulan', w(p.pendapatan)], ['Pendapatan Per Kapita', w(p.perkapita)], ['Kumpulan Sasar', v(p.kumpulan_sasar)], ['Bantuan Lain Diterima', v(p.bantuan_lain)], ['Bantuan JKM / Baitulmal (sebulan)', w(p.bantuan_jkm) + ' / ' + w(p.bantuan_baitulmal)]] },
       { tajuk: 'Ahli Isi Rumah', head: ['Nama', 'Hubungan', 'Umur', 'Status', 'Pekerjaan / Sekolah / IPT', 'Pendapatan (RM)'], rows: p.ahli.map(a => [a.nama || '-', a.hubungan || '-', a.umur ?? '-', a.status || '-', a.keterangan || '-', +a.pendapatan || 0]) },
       { tajuk: 'C. Maklumat Pasangan', kv: 1, rows: [['Nama Pasangan', v(p.nama_pasangan)], ['No. KP Pasangan', v(p.no_kp_pasangan)], ['No. Telefon Pasangan', v(p.no_telefon_pasangan)]] },
@@ -761,6 +764,7 @@ const NAV = [
   { h: '#/senarai', l: 'Senarai Permohonan', i: 'list' },
   { h: '#/pemantauan', l: 'Pemantauan', i: 'chart', badge: true },
   { h: '#/lawatan', l: 'Lawatan Tapak', i: 'pin' },
+  { h: '#/fgd', l: 'Mesyuarat FGD', i: 'cal', show: () => B_('kelulusan') || (B_('laporan') && B_('semua_dun')) },
   { h: '#/laporan', l: 'Laporan', i: 'file', show: () => can.laporan() },
   { h: '#/pengguna', l: 'Pengguna', i: 'users', show: () => can.users(), pn: true },
   { h: '#/tetapan', l: 'Tetapan', i: 'gear' },
@@ -829,7 +833,7 @@ async function render(silent) {
   if (!S.me) return;
   renderNav();
   const parts = (location.hash || '#/dashboard').slice(2).split('/');
-  const pages = { dashboard: pgDash, daftar: pgDaftar, senarai: pgSenarai, permohonan: pgPermohonan, pemantauan: pgPemantauan, lawatan: pgLawatan, laporan: pgLaporan, pengguna: pgPengguna, tetapan: pgTetapan };
+  const pages = { dashboard: pgDash, daftar: pgDaftar, senarai: pgSenarai, permohonan: pgPermohonan, pemantauan: pgPemantauan, lawatan: pgLawatan, fgd: pgFgd, laporan: pgLaporan, pengguna: pgPengguna, tetapan: pgTetapan };
   const fn = pages[parts[0]] || pgDash;
   const v = $('#view'); const seq = ++renderSeq; const y = window.scrollY;
   if (!silent) v.innerHTML = '<div class="loading"><div class="spin"></div></div>';
@@ -946,7 +950,7 @@ async function pgSenarai() {
 }
 function sortedList() {
   const q = F.q.toLowerCase(); const { k, d } = S.sort;
-  return listCache.filter(p => !q || [p.nama, p.rujukan, p.no_kp, p.kampung, p.mukim, p.dun, p.alamat, p.no_telefon, p.bil_fgd].join(' ').toLowerCase().includes(q))
+  return listCache.filter(p => !q || [p.nama, p.rujukan, p.no_kp, p.kampung, p.dun, p.alamat, p.no_telefon, p.bil_fgd].join(' ').toLowerCase().includes(q))
     .sort((a, b) => { let x = a[k], y = b[k]; if (typeof x === 'number' || typeof y === 'number') { x = +x || 0; y = +y || 0; } else { x = String(x || ''); y = String(y || ''); } return (x > y ? 1 : x < y ? -1 : 0) * d; });
 }
 function listTable() {
@@ -956,7 +960,7 @@ function listTable() {
   const th = (k, l, c = '') => `<th class="sortable ${c}" data-act="sort" data-k="${k}">${l} ${S.sort.k === k ? (S.sort.d > 0 ? '▲' : '▼') : ''}</th>`;
   if (!rows.length) return emptyBox('Tiada permohonan sepadan dengan carian');
   return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bil.</th>${th('rujukan', 'No. Rujukan')}${th('nama', 'Nama Pemohon')}${th('no_kp', 'No. KP')}${th('dun', 'DUN')}<th>Kampung</th>${th('jenis_bantuan', 'Jenis')}${th('kategori', 'e-Kasih')}${th('tarikh_permohonan', 'Tarikh Mohon')}${th('status', 'Status')}<th></th></tr></thead><tbody>
-  ${rows.map((p, i) => `<tr class="click" data-act="open" data-id="${p.id}"><td>${(S.page - 1) * per + i + 1}</td><td style="white-space:nowrap"><b>${esc(p.rujukan)}</b></td><td class="nm">${esc(p.nama)} ${amaranHtml(p)}<br><small class="muted">${p.umur != null ? p.umur + ' thn · ' : ''}${esc(p.jantina || '')}</small></td><td style="white-space:nowrap">${esc(p.no_kp)}</td><td>${esc(p.dun || '-')}</td><td>${esc(p.kampung || '-')}${p.mukim ? `<br><small class="muted">${esc(p.mukim)}</small>` : ''}</td><td>${esc(p.jenis_bantuan)}</td><td>${esc(p.kategori || '-')}</td><td style="white-space:nowrap">${fd(p.tarikh_permohonan)}</td><td>${tag(p.status)}${p.status === 'Dalam Pelaksanaan' ? `<div style="margin-top:4px">${pbar(p.kemajuan)}</div>` : ''}</td><td><span class="icon-btn">${ic('eye', 20)}</span></td></tr>`).join('')}</tbody></table></div>
+  ${rows.map((p, i) => `<tr class="click" data-act="open" data-id="${p.id}"><td>${(S.page - 1) * per + i + 1}</td><td style="white-space:nowrap"><b>${esc(p.rujukan)}</b></td><td class="nm">${esc(p.nama)} ${amaranHtml(p)}<br><small class="muted">${p.umur != null ? p.umur + ' thn · ' : ''}${esc(p.jantina || '')}</small></td><td style="white-space:nowrap">${esc(p.no_kp)}</td><td>${esc(p.dun || '-')}</td><td>${esc(p.kampung || '-')}</td><td>${esc(p.jenis_bantuan)}</td><td>${esc(p.kategori || '-')}</td><td style="white-space:nowrap">${fd(p.tarikh_permohonan)}</td><td>${tag(p.status)}${p.status === 'Dalam Pelaksanaan' ? `<div style="margin-top:4px">${pbar(p.kemajuan)}</div>` : ''}</td><td><span class="icon-btn">${ic('eye', 20)}</span></td></tr>`).join('')}</tbody></table></div>
   <div class="pager"><span class="muted">Memaparkan ${(S.page - 1) * per + 1}–${Math.min(S.page * per, r.length)} daripada ${r.length}</span><div class="pg">
    <button ${S.page <= 1 ? 'disabled' : ''} data-act="pg" data-p="${S.page - 1}">‹</button>
    ${Array.from({ length: pages }, (_, i) => i + 1).filter(n => n === 1 || n === pages || Math.abs(n - S.page) <= 1).map((n, i, a) => (i && n - a[i - 1] > 1 ? '<span style="padding:6px">…</span>' : '') + `<button class="${n === S.page ? 'on' : ''}" data-act="pg" data-p="${n}">${n}</button>`).join('')}
@@ -1006,7 +1010,6 @@ async function pgDaftar(id) {
     ${fl('poskod', 'Poskod', inp('poskod', 'text', 'maxlength="5" pattern="\\d{5}" inputmode="numeric"'))}
     ${fl('alamat', 'Alamat', `<textarea id="f_alamat" name="alamat" required maxlength="4000" placeholder="No. rumah, lorong / jalan" style="min-height:70px;text-transform:uppercase">${val('alamat')}</textarea>`, 'full', 1)}
     ${fl('kampung', 'Kampung / Taman', inp('kampung', 'text', 'list="dlKg" maxlength="200" style="text-transform:uppercase"') + dl('dlKg', C.kampung))}
-    ${fl('mukim', 'Mukim', inp('mukim', 'text', 'list="dlMk" maxlength="200" style="text-transform:uppercase"') + dl('dlMk', C.mukim))}
     ${fl('daerah', 'Daerah', sel('daerah', M.daerah), '', 1)}
     ${fl('parlimen', 'Parlimen', inp('parlimen', 'text', 'list="dlPar" maxlength="200"') + dl('dlPar', C.parlimen))}
     ${fl('dun', 'DUN', sel('dun', M.dun, M.dun.length > 1 ? '— Pilih DUN —' : null), '', 1)}
@@ -1072,7 +1075,7 @@ async function pgPermohonan(id, b, post) {
      <div class="kv">
       ${kv('Nama Pemohon', esc(p.nama), 1)}${kv('No. Kad Pengenalan', esc(p.no_kp))}${kv('Umur / Jantina', (p.umur != null ? p.umur + ' tahun' : '-') + (p.jantina ? ' · ' + esc(p.jantina) : ''))}${kv('No. Telefon', esc(p.no_telefon))}
       ${kv('Alamat', esc([p.alamat, p.kampung, p.poskod, p.daerah].filter(Boolean).join(', ')), 1)}
-      ${kv('Mukim', esc(p.mukim))}${kv('Parlimen', esc(p.parlimen))}${kv('DUN', esc(p.dun))}${kv('Pekerjaan', esc(p.pekerjaan))}
+      ${kv('Parlimen', esc(p.parlimen))}${kv('DUN', esc(p.dun))}${kv('Pekerjaan', esc(p.pekerjaan))}
      </div></div>
     <div class="card"><h3>${ic('idcard', 22, 1.8)} B. Status KIR & e-Kasih</h3>
      <div class="kv">
@@ -1231,6 +1234,107 @@ async function pgLawatan() {
 /* =================== LAPORAN =================== */
 const REPS = [['dun', 'Mengikut DUN', 'Ringkasan status setiap DUN', 'map'], ['status', 'Mengikut Status', 'Senarai pemohon bagi setiap status', 'list'], ['fgd', 'Mesyuarat FGD', 'Senarai pemohon untuk dibentang di FGD', 'users'], ['kelulusan', 'Kelulusan', 'Senarai permohonan diluluskan', 'check'],
   ['pelaksanaan', 'Pelaksanaan Kerja', 'Kemajuan kerja & jadual', 'hammer'], ['bulanan', 'Laporan Bulanan', 'Permohonan, status & lawatan sebulan', 'cal'], ['tahunan', 'Laporan Tahunan', 'Prestasi bagi tahun dipilih', 'bars'], ['amaran', 'Amaran & Semakan', 'KP berganda, menunggu lama, lewat', 'alert'], ['proses', 'Aliran Proses', 'Permohonan dalam proses & tempoh menunggu', 'clock'], ['lawatan', 'Lawatan Tapak', 'Rekod lawatan, isu & susulan', 'pin']];
+/* ======================= MESYUARAT FGD ======================= */
+const KEPUTUSAN_FGD = ['Disyorkan dalam Mesyuarat', 'Diluluskan', 'Ditolak', 'Tidak Disyorkan'];
+const pkTeksRingkas = p => p.perkapita != null ? RM(p.perkapita) : '-';
+async function pgFgd() {
+  const lulus = B_('kelulusan');
+  const [W, F0] = await Promise.all([lulus ? call('apiList', { status: 'Disyorkan' }) : Promise.resolve([]), call('apiFgd', '', {})]);
+  const bils = F0.senarai_bil;
+  if (!UI.fgdBil || !bils.some(b => b.bil === UI.fgdBil)) UI.fgdBil = bils.length ? bils[0].bil : '';
+  const D = UI.fgdBil ? await call('apiFgd', UI.fgdBil, {}) : { rows: [] };
+  S.fgd = D;
+  const chk = (n, id) => `<input type="checkbox" class="fgd-c" data-g="${n}" value="${id}">`;
+  const semua = n => `<input type="checkbox" data-change="fgdSemua" data-g="${n}" title="Pilih semua">`;
+  return `<div class="page-head"><div><h2>Mesyuarat FGD</h2><p>Pilih permohonan untuk dibawa ke mesyuarat, jana slide dan senarai, dan rekod keputusan mesyuarat</p></div></div>
+  ${lulus ? `<div class="card" style="margin-bottom:18px"><h3>${ic('flag', 22, 1.8)} 1. Menunggu Mesyuarat FGD <small class="muted" style="font-weight:500">(status Disyorkan · ${W.length})</small></h3>
+   ${W.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:34px">${semua('w')}</th><th>Pemohon</th><th>DUN</th><th>Jenis</th><th class="num">Isi Rumah</th><th class="num">Per Kapita</th><th>Kumpulan Sasar</th></tr></thead><tbody>
+    ${W.map(p => `<tr><td>${chk('w', p.id)}</td><td class="nm"><a href="#/permohonan/${p.id}" style="color:var(--blue);font-weight:700">${esc(p.nama)}</a><br><small class="muted">${esc(p.rujukan)}</small></td><td>${esc(p.dun || '-')}</td><td>${esc(p.jenis_bantuan)}</td><td class="num">${p.bil_isi_rumah ?? '-'}</td><td class="num">${pkTeksRingkas(p)}</td><td>${esc(p.kumpulan_sasar || '-')}</td></tr>`).join('')}</tbody></table></div>
+    <form data-form="fgdBawa" class="fgd-bar"><div class="fld"><label>Bil. Mesyuarat FGD <span class="req">*</span></label><input name="bil_fgd" required maxlength="60" list="dlBilFgd" placeholder="cth: Bil. 1/2027" value="${esc(UI.fgdBil && !bils.length ? '' : '')}">${dl('dlBilFgd', bils.map(b => b.bil))}</div>
+     <div class="fld"><label>Tarikh Mesyuarat</label><input type="date" name="tarikh_fgd"></div>
+     <div class="fld" style="flex:2"><label>Catatan</label><input name="catatan" maxlength="300" placeholder="cth: Dibentang dalam Mesyuarat FGD"></div>
+     <button class="btn primary">${ic('flag', 18)} Bawa ke Mesyuarat FGD</button></form>` : emptyBox('Tiada permohonan berstatus Disyorkan.', 'check')}</div>` : ''}
+  <div class="card"><h3>${ic('cal', 22, 1.8)} ${lulus ? '2. ' : ''}Permohonan Mengikut Mesyuarat</h3>
+   ${bils.length ? `<div class="fgd-bar" style="margin:0 0 14px;align-items:center"><div class="fld"><label>Pilih Mesyuarat</label><select data-change="fgdBil">${bils.map(b => `<option value="${esc(b.bil)}" ${b.bil === UI.fgdBil ? 'selected' : ''}>${esc(b.bil)}${b.tarikh ? ' · ' + fd(b.tarikh) : ''} (${b.n})</option>`).join('')}</select></div>
+     <div class="exp-btns" style="align-self:flex-end"><button class="btn primary" data-act="fgdSlide">${ic('layers', 18)} Jana Slide (PowerPoint)</button>${expBtns('data-act="fgdExp"').replace(/^<div class="exp-btns no-print">|<\/div>$/g, '')}</div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr>${lulus ? `<th style="width:34px">${semua('m')}</th>` : ''}<th>Bil.</th><th>Pemohon</th><th>DUN</th><th>Jenis</th><th class="num">Isi Rumah</th><th class="num">Per Kapita</th><th>Syor Siasatan</th><th>Status</th></tr></thead><tbody>
+     ${D.rows.map((p, i) => `<tr>${lulus ? `<td>${chk('m', p.id)}</td>` : ''}<td>${i + 1}</td><td class="nm"><a href="#/permohonan/${p.id}" style="color:var(--blue);font-weight:700">${esc(p.nama)}</a><br><small class="muted">${esc(p.rujukan)}</small></td><td>${esc(p.dun || '-')}</td><td>${esc(p.jenis_bantuan)}</td><td class="num">${p.bil_isi_rumah ?? '-'}</td><td class="num">${pkTeksRingkas(p)}</td><td><small>${p.syor ? esc(p.syor.oleh || '') + (p.syor.catatan ? ': ' + esc(p.syor.catatan) : '') : '-'}</small></td><td>${tag(p.status)}</td></tr>`).join('') || `<tr><td colspan="9">${emptyBox('Tiada permohonan')}</td></tr>`}</tbody></table></div>
+    ${lulus && D.rows.length ? `<form data-form="fgdKeputusan" class="fgd-bar"><div class="fld"><label>Keputusan Mesyuarat <span class="req">*</span></label><select name="status">${opt(KEPUTUSAN_FGD)}</select></div>
+     <div class="fld" style="flex:2"><label>Catatan</label><input name="catatan" maxlength="300" placeholder="cth: Dipersetujui dalam Mesyuarat FGD ${esc(UI.fgdBil)}"></div>
+     <button class="btn primary">${ic('check', 18)} Kemas Kini Keputusan</button></form>` : ''}`
+   : emptyBox('Belum ada permohonan yang dibawa ke Mesyuarat FGD.', 'cal')}</div>`;
+}
+const fgdDipilih = g => [...document.querySelectorAll(`.fgd-c[data-g="${g}"]:checked`)].map(x => +x.value);
+function fgdReport(D) {
+  const R = D.rows, bil = D.bil, t = (S.fgdTarikh || {})[bil] || (R.find(p => p.tarikh_fgd) || {}).tarikh_fgd;
+  return { tajuk: 'Senarai Permohonan PPRS Mesyuarat FGD ' + bil, skop: (t ? 'Tarikh mesyuarat: ' + fd(t) + ' · ' : '') + R.length + ' permohonan', dijana: new Date().toISOString(), oleh: S.me.nama, pejabat: S.meta.nama_pejabat,
+    ringkasan: [['Jumlah permohonan', R.length], ...S.meta.jenis_bantuan.map(j => [j, R.filter(p => p.jenis_bantuan === j).length])],
+    seksyen: [{ tajuk: 'Senarai Permohonan', head: ['No. Rujukan', 'Nama Pemohon', 'No. KP', 'DUN', 'Kampung', 'Jenis Bantuan', 'Isi Rumah', 'Pendapatan Isi Rumah (RM)', 'Per Kapita (RM)', 'Kumpulan Sasar', 'Syor Siasatan', 'Status'],
+      rows: R.map(p => [p.rujukan, p.nama, p.no_kp, p.dun || '-', p.kampung || '-', p.jenis_bantuan, p.bil_isi_rumah ?? '-', +p.pendapatan || 0, p.perkapita != null ? +p.perkapita : '-', p.kumpulan_sasar || '-', p.syor ? (p.syor.oleh || '') + (p.syor.catatan ? ': ' + p.syor.catatan : '') : '-', p.status]) }] };
+}
+/* Slide PowerPoint – pustaka dimuat hanya bila diperlukan */
+const PPTX_URL = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
+let pptxLoading = null;
+function loadPptx() {
+  if (window.PptxGenJS) return Promise.resolve();
+  return pptxLoading = pptxLoading || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = PPTX_URL; sc.onload = res; sc.onerror = () => { pptxLoading = null; rej(new Error('Pustaka slide gagal dimuatkan. Semak sambungan internet.')); }; document.head.appendChild(sc); });
+}
+async function janaSlide(D) {
+  await loadPptx();
+  const px = new PptxGenJS(); px.layout = 'LAYOUT_WIDE'; px.title = 'Mesyuarat FGD ' + D.bil;
+  const HITAM = '111111', MERAH = 'C8102E', KUNING = 'FCD116', KRIM = 'F6F3EA', KELABU = '5C5C5C', R = D.rows;
+  const tarikh = (R.find(p => p.tarikh_fgd) || {}).tarikh_fgd, pej = S.meta.nama_pejabat || '';
+  const f = (o = {}) => Object.assign({ fontFace: 'Arial', color: HITAM }, o);
+  const kaki = (sl, n) => { sl.addShape(px.ShapeType.rect, { x: 0, y: 7.22, w: 13.33, h: 0.28, fill: { color: HITAM } }); sl.addText(`PPRS · Mesyuarat FGD ${D.bil}`, f({ x: 0.4, y: 7.22, w: 8, h: 0.28, fontSize: 10, color: 'FFFFFF' })); sl.addText(String(n), f({ x: 12.2, y: 7.22, w: 0.8, h: 0.28, fontSize: 10, color: KUNING, align: 'right' })); };
+  const tajukBar = (sl, t, sub) => { sl.addShape(px.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.95, fill: { color: HITAM } }); sl.addShape(px.ShapeType.rect, { x: 0, y: 0.95, w: 13.33, h: 0.07, fill: { color: KUNING } }); sl.addText(t, f({ x: 0.4, y: 0.08, w: 10.5, h: 0.55, fontSize: 24, bold: true, color: 'FFFFFF' })); if (sub) sl.addText(sub, f({ x: 0.4, y: 0.58, w: 12, h: 0.32, fontSize: 12, color: KUNING })); };
+  let n = 1;
+  // 1. tajuk
+  let sl = px.addSlide(); sl.background = { color: HITAM };
+  sl.addShape(px.ShapeType.rect, { x: 0, y: 0, w: 0.35, h: 7.5, fill: { color: KUNING } }); sl.addShape(px.ShapeType.rect, { x: 0.35, y: 0, w: 0.15, h: 7.5, fill: { color: MERAH } });
+  sl.addText('PROGRAM PERUMAHAN RAKYAT SEJAHTERA (PPRS)', f({ x: 1, y: 1.6, w: 11.5, h: 0.5, fontSize: 18, bold: true, color: KUNING }));
+  sl.addText('Permohonan untuk Pertimbangan Mesyuarat FGD', f({ x: 1, y: 2.15, w: 11.5, h: 1.35, fontSize: 38, bold: true, color: 'FFFFFF', valign: 'top' }));
+  sl.addText(D.bil + (tarikh ? '  ·  ' + fd(tarikh) : ''), f({ x: 1, y: 3.65, w: 11.5, h: 0.6, fontSize: 26, color: KUNING }));
+  sl.addText(`${R.length} permohonan  ·  ` + S.meta.jenis_bantuan.map(j => j + ': ' + R.filter(p => p.jenis_bantuan === j).length).join('  ·  '), f({ x: 1, y: 4.4, w: 11.5, h: 0.45, fontSize: 16, color: 'D9D6CF' }));
+  sl.addText(pej, f({ x: 1, y: 6.4, w: 11.5, h: 0.5, fontSize: 14, color: 'D9D6CF' }));
+  // 2. ringkasan (10 baris setiap slide)
+  const HEAD = ['Bil.', 'Nama Pemohon', 'DUN', 'Kampung', 'Jenis Bantuan', 'Isi Rumah', 'Pendapatan (RM)', 'Per Kapita (RM)', 'Kumpulan Sasar'];
+  const hc = t => ({ text: t, options: { bold: true, color: KUNING, fill: { color: HITAM } } });
+  const wang = v => v == null || v === '' ? '-' : Number(v).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  for (let i = 0, hal = 1, jh = Math.max(1, Math.ceil(R.length / 10)); i < Math.max(R.length, 1); i += 10, hal++) {
+    sl = px.addSlide(); n++; tajukBar(sl, 'Ringkasan Permohonan', `${D.bil} · ${R.length} permohonan${jh > 1 ? ` · halaman ${hal}/${jh}` : ''}`);
+    const rows = [HEAD.map(hc)].concat(R.slice(i, i + 10).map((p, k) => [i + k + 1, p.nama, p.dun || '-', p.kampung || '-', p.jenis_bantuan, p.bil_isi_rumah ?? '-', wang(p.pendapatan), wang(p.perkapita), p.kumpulan_sasar || '-'].map((v, j) => ({ text: String(v), options: { fill: { color: k % 2 ? 'FFFFFF' : KRIM }, align: [0, 5, 6, 7].includes(j) ? 'center' : 'left' } }))));
+    sl.addTable(rows, { x: 0.4, y: 1.25, w: 12.53, colW: [0.55, 2.9, 1.25, 1.6, 1.3, 0.9, 1.35, 1.25, 1.43], fontFace: 'Arial', fontSize: 11, border: { type: 'solid', pt: 0.5, color: 'D5D0C4' }, rowH: 0.42, valign: 'middle' });
+    kaki(sl, n);
+  }
+  // 3. satu slide setiap pemohon
+  R.forEach((p, i) => {
+    sl = px.addSlide(); n++;
+    tajukBar(sl, `${i + 1}. ${p.nama}`, `${p.rujukan}  ·  ${p.jenis_bantuan}  ·  DUN ${p.dun || '-'}`);
+    const ahli = (p.ahli || []).map(a => `${a.nama || '-'} (${[a.hubungan, a.umur != null && a.umur !== '' ? a.umur + ' thn' : '', a.status, a.keterangan].filter(Boolean).join(', ')})`).join('; ');
+    const kv = [['No. KP / Umur', `${p.no_kp || '-'}${p.umur != null ? ' · ' + p.umur + ' tahun' : ''}${p.jantina ? ' · ' + p.jantina : ''}`], ['Alamat', [p.alamat, p.kampung].filter(Boolean).join(', ') || '-'], ['Pekerjaan', p.pekerjaan || '-'], ['Status KIR / e-Kasih', [p.status_kir, p.status_ekasih, p.kategori].filter(Boolean).join(' · ') || '-'], ['Isi rumah', (p.bil_isi_rumah ?? '-') + ' orang'], ['Pendapatan isi rumah', 'RM ' + wang(p.pendapatan) + ' sebulan'], ['Per kapita', 'RM ' + wang(p.perkapita)], ['Kumpulan sasar', p.kumpulan_sasar || '-'], ['Ahli isi rumah', ahli.length > 230 ? ahli.slice(0, 227) + '...' : (ahli || '-')]];
+    const foto = p.foto || [], adaFoto = foto.length > 0, lebar = adaFoto ? 7.1 : 12.53;
+    sl.addTable(kv.map(([k, v]) => [{ text: k, options: { bold: true, fill: { color: KRIM } } }, { text: String(v) }]), { x: 0.4, y: 1.25, w: lebar, colW: [2.1, lebar - 2.1], fontFace: 'Arial', fontSize: 11.5, border: { type: 'solid', pt: 0.5, color: 'D5D0C4' }, valign: 'middle', rowH: 0.36 });
+    if (adaFoto) {
+      const h = foto.length > 1 ? 2.45 : 5.0;
+      foto.forEach((g, k) => { sl.addImage({ data: g.data, x: 7.75, y: 1.25 + k * (h + 0.1), w: 5.18, h: h, sizing: { type: 'contain', w: 5.18, h: h } }); sl.addText(g.peringkat === 'Lawatan Tapak' ? 'Lawatan tapak' : 'Keadaan rumah', f({ x: 7.75, y: 1.25 + k * (h + 0.1) + h - 0.32, w: 5.18, h: 0.32, fontSize: 10, color: 'FFFFFF', fill: { color: HITAM, transparency: 35 } })); });
+    }
+    const ul = [p.syor && p.syor.catatan, p.ulasan].filter(Boolean).join('  —  ');
+    sl.addShape(px.ShapeType.rect, { x: 0.4, y: 5.0 + (adaFoto ? 0 : 0), w: lebar, h: 1.45, fill: { color: 'FFF8D6' }, line: { color: KUNING, width: 1 } });
+    sl.addText([{ text: 'Ulasan siasatan' + (p.syor ? ` (${p.syor.status} oleh ${p.syor.oleh || '-'}, ${fd(p.syor.tarikh)})` : '') + '\n', options: { bold: true, color: MERAH, fontSize: 11 } }, { text: ul ? (ul.length > 420 ? ul.slice(0, 417) + '...' : ul) : 'Tiada ulasan.', options: { fontSize: 11 } }], f({ x: 0.55, y: 5.05, w: lebar - 0.3, h: 1.35, valign: 'top' }));
+    sl.addText('Keputusan mesyuarat:   ☐ Disyorkan     ☐ Tidak disyorkan     ☐ Ditangguhkan', f({ x: 0.4, y: 6.62, w: 12.5, h: 0.4, fontSize: 13, bold: true }));
+    kaki(sl, n);
+  });
+  // 4. rumusan keputusan
+  for (let i = 0; i < Math.max(R.length, 1); i += 12) {
+    sl = px.addSlide(); n++; tajukBar(sl, 'Rumusan Keputusan Mesyuarat', D.bil);
+    sl.addTable([['Bil.', 'Nama Pemohon', 'No. Rujukan', 'DUN', 'Jenis Bantuan', 'Keputusan'].map(hc)].concat(R.slice(i, i + 12).map((p, k) => [i + k + 1, p.nama, p.rujukan, p.dun || '-', p.jenis_bantuan, ''].map(v => ({ text: String(v), options: { fill: { color: k % 2 ? 'FFFFFF' : KRIM } } })))),
+      { x: 0.4, y: 1.25, w: 12.53, colW: [0.6, 3.6, 2.0, 1.6, 1.7, 3.03], fontFace: 'Arial', fontSize: 11, border: { type: 'solid', pt: 0.5, color: 'D5D0C4' }, rowH: 0.38, valign: 'middle' });
+    kaki(sl, n);
+  }
+  const blob = await px.write({ outputType: 'blob' });
+  saveBlob(blob, 'Slide_FGD_' + D.bil.replace(/[^\w\-]+/g, '_') + '_' + todayIso() + '.pptx');
+  toast('Slide PowerPoint dimuat turun');
+}
 async function pgLaporan() {
   const t = UI.rep, rf = UI.repF, M = S.meta;
   const q = { dun: rf.dun, jenis: rf.jenis, tahun: ['tahunan', 'bulanan'].includes(t) ? (t === 'tahunan' ? rf.tahunT : '') : rf.tahun, status: ['status', 'fgd'].includes(t) ? rf.status : '', bil_fgd: t === 'fgd' ? rf.bil_fgd : '', bulan: t === 'bulanan' ? rf.bulan : '' };
@@ -1341,6 +1445,8 @@ async function pgTetapan() {
 /* =================== TINDAKAN (event delegation) =================== */
 const A = {
   keEdit: () => { closeModal(); go('#/daftar/' + cur.id); },
+  fgdSlide: async (d, el) => { busy(el, true); try { toast('Menyediakan slide... (memuat gambar)'); const D = await call('apiFgd', UI.fgdBil, { gambar: 1 }); await janaSlide(D); } catch (x) { toast(x.message, true); } finally { busy(el, false); } },
+  fgdExp: async (d, el) => { busy(el, true); try { await exportR(fgdReport(S.fgd), d.fmt); } catch (x) { toast(x.message, true); } finally { busy(el, false); } },
   closeModal, closeLightbox: () => $('#lightbox').classList.remove('show'),
   navToggle: () => document.body.classList.toggle('nav-open'), navClose: () => document.body.classList.remove('nav-open'),
   logout: async () => { try { await call('apiLogout'); } catch { } setToken(''); S.me = null; stopLive(); history.replaceState(null, '', location.pathname + location.search + '#/'); renderLogin('', true); },
@@ -1414,6 +1520,8 @@ const CH = {
   vf: el => { UI.vf = el.value; render(); },
   rf: el => { UI.repF[el.name] = el.value; render(); },
   uRole: () => userRole(),
+  fgdBil: el => { UI.fgdBil = el.value; render(); },
+  fgdSemua: el => document.querySelectorAll(`.fgd-c[data-g="${el.dataset.g}"]`).forEach(x => x.checked = el.checked),
   aRole: el => { $('#aDun').style.display = el.value !== 'super_admin' ? '' : 'none'; },
   stF: () => { },
 };
@@ -1432,6 +1540,22 @@ document.addEventListener('input', e => { const el = e.target.closest('[data-inp
 
 /* =================== BORANG =================== */
 const FM = {
+  fgdBawa: async f => {
+    const ids = fgdDipilih('w'), o = formObj(f), btn = f.querySelector('button:not([type=button])');
+    if (!ids.length) return toast('Sila tanda permohonan yang hendak dibawa ke mesyuarat.', true);
+    busy(btn, true);
+    try { const r = await call('apiBulkStatus', ids, { status: 'Dibawa ke Mesyuarat FGD', bil_fgd: o.bil_fgd, tarikh_fgd: o.tarikh_fgd, tarikh: o.tarikh_fgd || todayIso(), catatan: o.catatan || 'Dibawa ke Mesyuarat FGD ' + o.bil_fgd });
+      UI.fgdBil = o.bil_fgd.trim(); toast(`${r.ok} permohonan dibawa ke Mesyuarat FGD ${UI.fgdBil}` + (r.gagal.length ? ` · ${r.gagal.length} gagal: ${r.gagal.join('; ')}` : ''), !!r.gagal.length); S.ver = r.ver; render(true); setTimeout(loadNotif, 1000); }
+    catch (e) { toast(e.message, true); busy(btn, false); }
+  },
+  fgdKeputusan: async f => {
+    const ids = fgdDipilih('m'), o = formObj(f), btn = f.querySelector('button:not([type=button])');
+    if (!ids.length) return toast('Sila tanda permohonan yang hendak dikemas kini.', true);
+    busy(btn, true);
+    try { const r = await call('apiBulkStatus', ids, { status: o.status, catatan: o.catatan || o.status + ' (Mesyuarat FGD ' + UI.fgdBil + ')' });
+      toast(`${r.ok} permohonan dikemas kini: ${o.status}` + (r.gagal.length ? ` · ${r.gagal.length} gagal: ${r.gagal.join('; ')}` : ''), !!r.gagal.length); S.ver = r.ver; render(true); setTimeout(loadNotif, 1000); }
+    catch (e) { toast(e.message, true); busy(btn, false); }
+  },
   lampiran: async f => {
     const btn = f.querySelector('button:not([type=button])'), L0 = pickFiles(f, 'lamp');
     if (!L0.length) return toast('Sila pilih sekurang-kurangnya 1 fail.', true);
